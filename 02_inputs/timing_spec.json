@@ -1,0 +1,57 @@
+{
+  "spec_version": "1.0.0",
+  "topic_id": "vc_ref_motion_vinyl_morph_v1",
+  "track": {
+    "title": "Midnight Telemetry",
+    "artist": "Glass Oscillator",
+    "album": "Nocturne Studies Vol. 04",
+    "duration_seconds": 228
+  },
+  "layout": {
+    "collapsed": {
+      "width_px": 420,
+      "height_px": 76,
+      "border_radius_px": 18,
+      "cover_size_px": 52,
+      "cover_radius_px": 10
+    },
+    "expanded": {
+      "width_px": 420,
+      "height_px": 680,
+      "border_radius_px": 28,
+      "cover_size_px": 220,
+      "cover_radius_px": 20
+    }
+  },
+  "motion": {
+    "morph_duration_ms": 420,
+    "morph_tolerance_ms": 30,
+    "morph_easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "stagger_step_ms": 40,
+    "stagger_tolerance_ms": 10,
+    "stagger_count": 4,
+    "spring_snapback_duration_ms": 360,
+    "spring_snapback_easing": "cubic-bezier(0.18, 1.18, 0.32, 1)",
+    "dismiss_threshold_px": 120,
+    "vinyl_target_deg_per_sec": 108,
+    "vinyl_deceleration_lambda": 4.2,
+    "allowed_compositor_properties": [
+      "transform",
+      "opacity"
+    ],
+    "slow_motion_rates": [
+      1.0,
+      0.5
+    ]
+  },
+  "palette": {
+    "stage_bg": "#0B0E14",
+    "surface_card": "#141923",
+    "surface_elevated": "#1C2433",
+    "text_primary": "#F3F6FC",
+    "text_secondary": "#A7B4C9",
+    "accent_amber": "#F59E0B",
+    "accent_cyan": "#38BDF8",
+    "min_contrast_ratio": 4.5
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "topic_id": "vc_ref_motion_vinyl_morph_v1",
+  "task_id": 14360,
+  "load_mode": "inlined_dist_bundle",
+  "summary": {
+    "passed": 16,
+    "total": 16,
+    "all_passed": true
+  },
+  "checks": {
+    "V-01": {
+      "passed": true,
+      "measured": {
+        "mini_box": {
+          "x": 90,
+          "y": 696,
+          "width": 420,
+          "height": 76
+        },
+        "mini_cover_box": {
+          "x": 105,
+          "y": 708,
+          "width": 52,
+          "height": 52
+        }
+      }
+    },
+    "V-02": {
+      "passed": true,
+      "measured": {
+        "expanded_box": {
+          "x": 90,
+          "y": 84,
+          "width": 420,
+          "height": 680
+        },
+        "expanded_cover_box": {
+          "x": 162,
+          "y": 228.40625,
+          "width": 220,
+          "height": 220
+        }
+      }
+    },
+    "V-03": {
+      "passed": true,
+      "measured": {
+        "x": 272,
+        "y": 236.40625,
+        "width": 204,
+        "height": 204
+      }
+    },
+    "V-04": {
+      "passed": true,
+      "measured": {
+        "primary_contrast": 16.26,
+        "secondary_contrast": 8.39
+      }
+    },
+    "V-05": {
+      "passed": true,
+      "measured": {
+        "svg_slots": 2,
+        "external_requests": []
+      }
+    },
+    "Q-01": {
+      "passed": true,
+      "measured": 420
+    },
+    "Q-02": {
+      "passed": true,
+      "measured": {
+        "delays_ms": [
+          0,
+          40,
+          80,
+          120
+        ],
+        "deltas_ms": [
+          40,
+          40,
+          40
+        ]
+      }
+    },
+    "F-02": {
+      "passed": true,
+      "measured": {
+        "playing_vel": 100.74,
+        "playing_angle": 32.62,
+        "paused_140ms_vel": 54.68,
+        "paused_140ms_angle": 48.76
+      }
+    },
+    "F-03": {
+      "passed": true,
+      "measured": {
+        "before": "01:12",
+        "after": "02:44"
+      }
+    },
+    "F-04": {
+      "passed": true,
+      "measured": {
+        "snapBackCount": 1,
+        "dismissCount": 1,
+        "expanded_after_dismiss": false
+      }
+    },
+    "F-05": {
+      "passed": true,
+      "measured": {
+        "pointerCancelCount": 1
+      }
+    },
+    "F-01": {
+      "passed": true,
+      "measured": {
+        "expanded": true,
+        "collapsed": false
+      }
+    },
+    "F-06": {
+      "passed": true,
+      "measured": {
+        "slow_mo_duration_ms": 840,
+        "reduced_motion_active": true,
+        "reduced_motion_vinyl_vel": 0
+      }
+    },
+    "Q-03": {
+      "passed": true,
+      "measured": {
+        "animatedProperties": [
+          "opacity",
+          "transform"
+        ],
+        "layoutThrashCount": 0
+      }
+    },
+    "Q-04": {
+      "passed": true,
+      "measured": {
+        "console_errors": [],
+        "page_errors": []
+      }
+    },
+    "Q-05": {
+      "passed": true,
+      "measured": {
+        "files_verified": true
+      }
+    }
+  }
+}

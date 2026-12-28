@@ -1,0 +1,24 @@
+{
+  "topic_id": "vc_ref_motion_vinyl_morph_v1",
+  "task_id": 14360,
+  "version": "1.0.0",
+  "scoring_mode": "binary_pass_fail",
+  "criteria": [
+    {"id": "V-01", "dimension": "visual", "description": "Collapsed mini-bar matches 420x76px, r=18px, cover 52x52px r=10px", "pass_condition": "Measured bounding boxes within ±4px of timing_spec.json"},
+    {"id": "V-02", "dimension": "visual", "description": "Expanded card matches 420x680px, r=28px, cover 220x220px r=20px", "pass_condition": "Measured bounding boxes within ±4px of timing_spec.json"},
+    {"id": "V-03", "dimension": "visual", "description": "Vinyl disc rendered behind expanded cover with concentric grooves and sheen", "pass_condition": "Vinyl disc visible with width >= 190px and non-zero bounding box"},
+    {"id": "V-04", "dimension": "visual", "description": "Dark-theme text WCAG contrast >= 4.5:1", "pass_condition": "Primary and secondary text contrast ratios >= 4.5"},
+    {"id": "V-05", "dimension": "visual", "description": "Inline original SVG album cover renders with zero external CDN requests", "pass_condition": "SVG present in both slots and zero external network requests"},
+    {"id": "F-01", "dimension": "functional", "description": "Bidirectional FLIP expand and collapse is reversible", "pass_condition": "Clicking mini-bar expands; clicking collapse button returns to mini-bar"},
+    {"id": "F-02", "dimension": "functional", "description": "Vinyl spins smoothly on play and decelerates exponentially on pause without resetting to 0deg", "pass_condition": "Angle advances during play, velocity decays >0 after pause without snapping to 0deg"},
+    {"id": "F-03", "dimension": "functional", "description": "Magnetic scrubber drag updates fill, thumb, and elapsed timestamp", "pass_condition": "Pointer drag changes currentTimeSec and formatted display text"},
+    {"id": "F-04", "dimension": "functional", "description": "Pull-down <120px snaps back; >=120px dismisses to mini-bar", "pass_condition": "Short drag increments snapBackCount and stays expanded; long drag collapses card"},
+    {"id": "F-05", "dimension": "functional", "description": "pointercancel during drag safely resets card without sticking", "pass_condition": "Dispatching pointercancel increments pointerCancelCount and resets transform"},
+    {"id": "F-06", "dimension": "functional", "description": "Reduced-motion disables displacement/vinyl spin; 0.5x doubles morph duration", "pass_condition": "0.5x morph duration ~840ms; reduced-motion sets reducedMotionActive=true and vel=0"},
+    {"id": "Q-01", "dimension": "quantitative", "description": "Primary expand duration within 420ms ± 30ms at 1x", "pass_condition": "390 <= lastMorphDurationMs <= 450"},
+    {"id": "Q-02", "dimension": "quantitative", "description": "Child stagger step within 40ms ± 10ms at 1x", "pass_condition": "All adjacent stagger deltas within [30, 50] ms"},
+    {"id": "Q-03", "dimension": "quantitative", "description": "Compositor-only WAAPI properties (transform and opacity only)", "pass_condition": "layoutThrashCount == 0 and animatedProperties subset of {transform, opacity}"},
+    {"id": "Q-04", "dimension": "quantitative", "description": "Zero console errors and zero page errors on built dist/", "pass_condition": "console_errors == 0 and page_errors == 0"},
+    {"id": "Q-05", "dimension": "quantitative", "description": "Provenance, MIT license, and SHA-256 uniqueness manifest present", "pass_condition": "PROVENANCE.md, LICENSE, and uniqueness_check.json exist and validate"}
+  ]
+}

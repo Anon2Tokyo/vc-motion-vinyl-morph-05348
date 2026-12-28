@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Midnight Telemetry — Vinyl Morph Player</title>
+  </head>
+  <body>
+    <header class="debug-bar" role="toolbar" aria-label="动效调试控制栏">
+      <span class="debug-badge">VC-MOTION · #05348</span>
+      <div class="debug-controls">
+        <button id="btn-rate-1x" class="debug-btn active" type="button" data-rate="1">1x 正常</button>
+        <button id="btn-rate-05x" class="debug-btn" type="button" data-rate="0.5">0.5x 慢放</button>
+        <button id="btn-reduced-motion" class="debug-btn" type="button" aria-pressed="false">减弱动效: 关</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="ambient-copy" aria-hidden="true">
+        <p class="eyebrow">SHARED-ELEMENT FLIP MORPH</p>
+        <h1>Midnight Telemetry</h1>
+        <p class="subtitle">点击底部迷你播放条展开全屏唱片卡片，支持黑胶惯性缓停、磁吸进度条与下拉阻尼关闭。</p>
+      </section>
+
+      <!-- Collapsed Mini-Player Bar -->
+      <div
+        id="mini-player"
+        class="mini-player"
+        role="button"
+        tabindex="0"
+        aria-label="展开播放器"
+        aria-expanded="false"
+      >
+        <div id="mini-cover" class="cover-slot mini-cover"></div>
+        <div class="mini-meta">
+          <div class="mini-title">Midnight Telemetry</div>
+          <div class="mini-sub">Glass Oscillator · <span id="mini-time">01:12</span> / 03:48</div>
+        </div>
+        <button id="mini-play-btn" class="icon-play-btn mini-play-btn" type="button" aria-label="播放或暂停">
+          <span class="play-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Expanded Full Player Card -->
+      <div id="expanded-backdrop" class="expanded-backdrop hidden" aria-hidden="true">
+        <article
+          id="expanded-card"
+          class="expanded-card"
+          role="dialog"
+          aria-modal="true"
+          aria-label="唱片播放器详情"
+        >
+          <div id="drag-handle" class="drag-handle" aria-label="下拉关闭手柄">
+            <span class="drag-pill"></span>
+          </div>
+
+          <div class="card-topbar" data-stagger="0">
+            <span class="now-playing-label">NOW PLAYING</span>
+            <button id="collapse-btn" class="collapse-btn" type="button" aria-label="收起播放器">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="artwork-stage">
+            <div id="vinyl-disc" class="vinyl-disc" aria-hidden="true">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label">
+                <span class="vinyl-spindle"></span>
+              </div>
+            </div>
+            <div id="expanded-cover" class="cover-slot expanded-cover"></div>
+          </div>
+
+          <div class="track-header" data-stagger="1">
+            <div>
+              <h2 class="track-title">Midnight Telemetry</h2>
+              <p class="track-artist">Glass Oscillator · Nocturne Studies Vol. 04</p>
+            </div>
+            <div id="waveform" class="waveform" aria-label="声波状态">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+          </div>
+
+          <div class="scrubber-section" data-stagger="2">
+            <div
+              id="scrubber-track"
+              class="scrubber-track"
+              role="slider"
+              tabindex="0"
+              aria-label="播放进度条"
+              aria-valuemin="0"
+              aria-valuemax="228"
+              aria-valuenow="72"
+            >
+              <div class="scrubber-rail">
+                <div id="scrubber-fill" class="scrubber-fill"></div>
+              </div>
+              <div id="scrubber-thumb" class="scrubber-thumb"></div>
+            </div>
+            <div class="time-row">
+              <span id="time-elapsed">01:12</span>
+              <span id="time-total">03:48</span>
+            </div>
+          </div>
+
+          <div class="controls-row" data-stagger="3">
+            <button id="prev-btn" class="secondary-ctrl" type="button" aria-label="快退 15 秒">−15s</button>
+            <button id="expanded-play-btn" class="icon-play-btn expanded-play-btn" type="button" aria-label="播放或暂停">
+              <span class="play-icon" aria-hidden="true"></span>
+            </button>
+            <button id="next-btn" class="secondary-ctrl" type="button" aria-label="快进 15 秒">+15s</button>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+03_reference_solution/node_modules/
+03_reference_solution/dist/
+__pycache__/
+*.pyc
+.DS_Store

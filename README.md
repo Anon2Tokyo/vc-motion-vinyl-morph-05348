@@ -8,7 +8,6 @@
 ```text
 .
 ├── README.md                              # 总览与复现验收指引
-├── TASK_SPEC_AND_ALIGNMENT.md             # 原始任务需求原文、中标承诺与逐条验收映射
 ├── LICENSE                                # MIT 开源许可
 ├── PROVENANCE.md                          # 原创来源、第三方开源清单与 AI 训练/评测/改写授权声明
 ├── .gitattributes                         # 统一 LF 行尾，保障跨平台 SHA-256 指纹一致

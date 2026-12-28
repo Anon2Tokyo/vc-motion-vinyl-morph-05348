@@ -22,7 +22,7 @@
 ## 三、定量维度（Quantitative — 5 项）
 
 - **Q-01（真实 WAAPI 主展开时长与缓动精度）**：`1x` 模式下经浏览器 WAAPI 实测，主展开过渡时长严格落在 `420ms ± 30ms`（`390ms–450ms`）且缓动曲线匹配 `cubic-bezier(0.22, 1, 0.36, 1)`。（是 / 否）
-- **Q-02（真实 WAAPI 子元素 Stagger 间隔精度）**：展开态 4 组子控件真实 WAAPI `delay` 递增间隔均严格为 `40ms ± 10ms`（`[0, 40, 80, 120]ms`）。（是 / 否）
+- **Q-02（真实 WAAPI 子元素 Stagger 间隔精度）**：展开态 4 组子控件真实 WAAPI `delay` 递增间隔均严格为 `40ms ± 10ms`（如 `[120, 160, 200, 240]ms`）。（是 / 否）
 - **Q-03（零 Layout Thrash 合成层驱动）**：覆盖展开、收起、回弹全周期捕获的全部 WAAPI 动画属性仅包含 `transform` 与 `opacity`；播放 500ms 期间 `rAF` 内强制布局几何读取（`clientWidth`/`offsetWidth`/`getBoundingClientRect`）次数为 `0` 且 `CLS = 0`。（是 / 否）
 - **Q-04（干净环境零报错构建与运行）**：执行 `npm ci && npm run build` 退出码为 `0`，无头浏览器从首屏加载到全交互结束 `console.error = 0` 且 `pageerror = 0`。（是 / 否）
 - **Q-05（唯一性指纹与合规完整）**：附 `PROVENANCE.md`、`LICENSE` 及 `uniqueness_check.json`，且 7 个核心文件实算 SHA-256 指纹与清单逐一匹配，无真实隐私/第三方侵权素材。（是 / 否）

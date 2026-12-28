@@ -297,6 +297,15 @@ async function expandPlayer(): Promise<void> {
     { duration, easing: SPEC.morphEasing }
   );
 
+  // Card content translates smoothly along with shell (no scale!) so topbar & controls stay inside shell without squashing
+  const contentAnim = expandedCardContent.animate(
+    [
+      { transform: `translate3d(0, ${Math.round(cardDy)}px, 0)` },
+      { transform: 'translate3d(0, 0, 0)' },
+    ],
+    { duration, easing: SPEC.morphEasing }
+  );
+
   // Independent top-level ghost cover scales uniformly without squashing
   const ghostAnim = morphCoverGhost.animate(
     [
@@ -324,6 +333,8 @@ async function expandPlayer(): Promise<void> {
       ghostAnim.cancel();
     });
 
+  // Base stagger offset (120ms) ensures card shell rises over topbar before children fade in; step remains strictly 40ms
+  const staggerBaseDelayMs = 120;
   const staggerAnims = staggerNodes.map((node, idx) =>
     node.animate(
       [
@@ -331,8 +342,8 @@ async function expandPlayer(): Promise<void> {
         { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       ],
       {
-        duration: Math.round(280 / playbackRate),
-        delay: Math.round((idx * SPEC.staggerStepMs) / playbackRate),
+        duration: Math.round(260 / playbackRate),
+        delay: Math.round((staggerBaseDelayMs + idx * SPEC.staggerStepMs) / playbackRate),
         easing: SPEC.morphEasing,
         fill: 'backwards',
       }
@@ -341,8 +352,8 @@ async function expandPlayer(): Promise<void> {
 
   const dragHandle = document.getElementById('drag-handle') as HTMLDivElement;
   const handleAnim = dragHandle.animate([{ opacity: 0 }, { opacity: 1 }], {
-    duration: Math.round(240 / playbackRate),
-    delay: Math.round(60 / playbackRate),
+    duration: Math.round(220 / playbackRate),
+    delay: Math.round(180 / playbackRate),
     easing: SPEC.morphEasing,
     fill: 'backwards',
   });
@@ -350,6 +361,7 @@ async function expandPlayer(): Promise<void> {
   await Promise.all([
     backdropAnim.finished.catch(() => undefined),
     surfaceAnim.finished.catch(() => undefined),
+    contentAnim.finished.catch(() => undefined),
     vinylAnim.finished.catch(() => undefined),
     handleAnim.finished.catch(() => undefined),
     handoffDone,
@@ -364,6 +376,18 @@ async function expandPlayer(): Promise<void> {
 async function collapsePlayer(fromDragOffsetY = 0): Promise<void> {
   if (!isExpanded || isAnimating) return;
   isAnimating = true;
+
+  // Clean up any in-progress drag gesture (e.g. Escape pressed mid-drag) so pointermove never leaks transform
+  if (dragPointerId !== null) {
+    safeReleasePointerCapture(expandedCard, dragPointerId);
+    if (fromDragOffsetY === 0 && dragOffsetY !== 0) {
+      fromDragOffsetY = dragOffsetY;
+    }
+    dragPointerId = null;
+    dragOffsetY = 0;
+    dragBaseOffsetY = 0;
+    didDragMove = false;
+  }
 
   if (activeSnapAnim) {
     activeSnapAnim.cancel();
@@ -666,7 +690,10 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    if (!expandedCard.contains(document.activeElement)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {

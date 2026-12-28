@@ -9,7 +9,7 @@
     "node_version": "v24.11.0",
     "python_version": "3.12.6",
     "chromium_version": "145.0.7632.6",
-    "verified_at_utc": "2026-12-28T15:12:50Z"
+    "verified_at_utc": "2026-12-28T15:39:43Z"
   },
   "summary": {
     "passed": 16,
@@ -58,10 +58,10 @@
           "cover": "20px"
         },
         "mid_flight_cover_box": {
-          "x": 150.8805389404297,
-          "y": 323.72528076171875,
-          "width": 187.2268829345703,
-          "height": 187.22686767578125
+          "x": 152.27789306640625,
+          "y": 312.02166748046875,
+          "width": 191.34539794921875,
+          "height": 191.34539794921875
         }
       }
     },
@@ -101,32 +101,33 @@
         "is_expanded_after_open": true,
         "is_expanded_after_button_collapse": false,
         "is_expanded_after_escape_collapse": false,
+        "focus_returned_to_mini": true,
         "mini_play_keyboard_toggled_without_expand": true
       }
     },
     "F-02": {
       "passed": true,
       "measured": {
-        "play_vel_deg_s": 100.63,
-        "decel_window1_vel_deg_s": 75.24,
-        "decel_window2_vel_deg_s": 40.99,
-        "angle_before_resume": 81.1,
-        "angle_35ms_after_resume": 83.07,
-        "immediate_resume_jump_deg": 1.97,
-        "resume_vel_deg_s": 98.55,
+        "play_vel_deg_s": 113.16,
+        "decel_window1_vel_deg_s": 78.27,
+        "decel_window2_vel_deg_s": 39.65,
+        "angle_before_resume": 80.9,
+        "angle_35ms_after_resume": 82.94,
+        "immediate_resume_jump_deg": 2.04,
+        "resume_vel_deg_s": 89.55,
         "waves_playing_scales": [
-          0.937,
-          0.522,
-          0.958,
-          0.476,
-          0.963
+          0.921,
+          0.559,
+          0.944,
+          0.515,
+          0.953
         ],
         "waves_paused_scales": [
-          0.224,
+          0.225,
           0.223,
           0.225,
           0.223,
-          0.225
+          0.226
         ]
       }
     },
@@ -173,12 +174,12 @@
       "passed": true,
       "measured": {
         "slow_mo_waapi_duration_ms": 840,
-        "manual_reduced_motion_pressed": true,
+        "manual_reduced_motion_active": true,
         "reduced_motion_vinyl_angle_delta_deg": 0.0,
         "manual_reduced_waapi_props": [
           "opacity"
         ],
-        "os_prefers_reduced_motion_pressed": true,
+        "os_prefers_reduced_motion_active": true,
         "os_reduced_waapi_props": [
           "opacity"
         ]
@@ -187,8 +188,9 @@
     "Q-01": {
       "passed": true,
       "measured": {
-        "matched_primary_anim_count": 3,
+        "matched_primary_anim_count": 4,
         "durations_ms": [
+          420,
           420,
           420,
           441
@@ -202,10 +204,10 @@
       "passed": true,
       "measured": {
         "waapi_delays_ms": [
-          0,
-          40,
-          80,
-          120
+          120,
+          160,
+          200,
+          240
         ],
         "deltas_ms": [
           40,

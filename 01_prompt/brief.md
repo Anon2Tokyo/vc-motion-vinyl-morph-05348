@@ -74,3 +74,6 @@
 | `time-elapsed` / `time-remaining` | 当前已播时间（`MM:SS`）与剩余时间（`-MM:SS`） |
 | `expanded-play-btn` / `seek-back-btn` / `seek-forward-btn` | 展开态主播放键与 `−15s` / `+15s` 按钮 |
 | `rate-1x-btn` / `rate-05x-btn` / `reduced-motion-btn` | 顶部 `1x`、`0.5x` 与「减弱动效」调试按钮 |
+| `morph-cover-ghost`（可选） | 若采用独立顶层共享封面浮层实现 FLIP，可标注该属性便于中帧等比校验 |
+
+> 无障碍状态约定：播放/暂停键与顶部切换类按钮（`1x`、`0.5x`、「减弱动效」）应同步维护 `aria-pressed="true" | "false"`。

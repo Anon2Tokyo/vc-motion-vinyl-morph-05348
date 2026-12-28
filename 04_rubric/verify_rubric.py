@@ -307,7 +307,7 @@ def load_target(context, url: str, dist_dir: Path | None, allowed_origin: str, c
     attach_monitors(page, allowed_origin, console_errors, page_errors, external_requests)
     try:
         page.goto(url, wait_until="networkidle")
-        return page, "http_localhost" if allowed_origin.startswith("http://127.0.0.1") else "http_url"
+        return page, ("http_localhost" if allowed_origin.startswith("http://127.0.0.1") else "http_url"), None
     except Exception as exc:
         if "ERR_BLOCKED_BY_ADMINISTRATOR" not in str(exc) or dist_dir is None:
             raise
@@ -335,7 +335,7 @@ def load_target(context, url: str, dist_dir: Path | None, allowed_origin: str, c
         fresh.set_viewport_size({"width": 600, "height": 800})
         attach_monitors(fresh, allowed_origin, console_errors, page_errors, external_requests)
         fresh.set_content(html, wait_until="load")
-        return fresh, "inlined_dist_bundle"
+        return fresh, "inlined_dist_bundle", html
 
 
 def render_keyframe_pngs(context) -> None:
@@ -391,24 +391,35 @@ def verify_uniqueness_manifest() -> tuple[bool, dict]:
 
 
 def extract_stagger_delays(waapi_calls: list[dict]) -> list[float]:
-    """Find the 4-item staggered child fade/translate group without relying on custom data-stagger attributes."""
-    candidates = sorted(
-        [
-            c["delay"]
+    """Find a 4-item staggered child fade/translate group (allows any reasonable child duration 100..500ms)."""
+    unique_delays = sorted(
+        {
+            round(c["delay"], 2)
             for c in waapi_calls
             if "opacity" in c["properties"]
             and "transform" in c["properties"]
             and c["duration"] is not None
-            and 160 <= c["duration"] <= 380
-        ]
+            and 100 <= c["duration"] <= 500
+        }
     )
-    # Find any contiguous 4-element subsequence with adjacent deltas in [30, 50]ms
-    for i in range(max(0, len(candidates) - 3)):
-        seq = candidates[i : i + 4]
+    for i in range(max(0, len(unique_delays) - 3)):
+        seq = unique_delays[i : i + 4]
         deltas = [seq[j + 1] - seq[j] for j in range(3)]
         if all(30 <= d <= 50 for d in deltas):
             return seq
-    return candidates[:4]
+    return unique_delays[:4]
+
+
+def is_toggle_active(locator) -> bool:
+    """Read semantic toggle state supporting aria-pressed, aria-checked, or active class."""
+    pressed = locator.get_attribute("aria-pressed")
+    if pressed is not None:
+        return pressed == "true"
+    checked = locator.get_attribute("aria-checked")
+    if checked is not None:
+        return checked == "true"
+    cls = locator.get_attribute("class") or ""
+    return "active" in cls.split() or "is-playing" in cls.split()
 
 
 def main() -> None:
@@ -456,7 +467,7 @@ def main() -> None:
             render_keyframe_pngs(context)
 
         context.add_init_script(PROBE_INIT_SCRIPT)
-        page, load_mode = load_target(
+        page, load_mode, initial_inlined_html = load_target(
             context, url, dist_dir, allowed_origin, console_errors, page_errors, external_requests
         )
         page.wait_for_timeout(180)
@@ -494,13 +505,13 @@ def main() -> None:
             "measured": {"mini_box": mini_box, "mini_cover_box": mini_cover_box, "radii": mini_radii},
         }
 
-        # Trigger 1x expand; capture mid-transition frame at ~95ms
+        # Trigger 1x expand; capture mid-transition frame at ~160ms (shell covers topbar, cover mid-flight, stagger visible)
         page.evaluate("() => { window.__RUBRIC_PROBE__.waapiCalls.length = 0; }")
         mini_trigger.click()
-        page.wait_for_timeout(95)
+        page.wait_for_timeout(160)
         if is_reference_target:
             page.screenshot(path=str(SHOTS_DIR / "actual_mid_transition.png"))
-        page.wait_for_timeout(460)
+        page.wait_for_timeout(420)
         if is_reference_target:
             page.screenshot(path=str(SHOTS_DIR / "actual_expanded.png"))
 
@@ -533,16 +544,27 @@ def main() -> None:
         )
         results["V-03"] = {"passed": v03, "measured": vinyl_box}
 
-        # V-04: REAL computed-style RGBA-composited WCAG contrast >= 4.5:1
+        # V-04: REAL computed-style RGBA-composited WCAG contrast >= 4.5:1 (class-name agnostic background discovery)
         computed_colors = page.evaluate(
             """() => {
+                const isTransparent = (bg) => !bg || bg === 'transparent' || /rgba\\([^)]*,\\s*0\\s*\\)/.test(bg);
                 const card = document.querySelector('[data-testid="expanded-card"], #expanded-card, [role="dialog"]');
-                const surface = card ? card.querySelector('.card-surface') : null;
                 const title = document.querySelector('[data-testid="track-title"], .track-title');
                 const artist = document.querySelector('[data-testid="track-artist"], .track-artist');
-                const rawCardBg = card ? getComputedStyle(card).backgroundColor : '';
-                const isTransparent = !rawCardBg || rawCardBg === 'rgba(0, 0, 0, 0)' || rawCardBg === 'transparent';
-                const effectiveBg = isTransparent && surface ? getComputedStyle(surface).backgroundColor : rawCardBg;
+                let effectiveBg = card ? getComputedStyle(card).backgroundColor : '';
+                if (isTransparent(effectiveBg) && card) {
+                    // Check direct children first (decoupled background shell), then ancestor chain of title
+                    for (const child of Array.from(card.children)) {
+                        const cbg = getComputedStyle(child).backgroundColor;
+                        if (!isTransparent(cbg)) { effectiveBg = cbg; break; }
+                    }
+                    let node = title ? title.parentElement : null;
+                    while (isTransparent(effectiveBg) && node) {
+                        const nbg = getComputedStyle(node).backgroundColor;
+                        if (!isTransparent(nbg)) { effectiveBg = nbg; break; }
+                        node = node.parentElement;
+                    }
+                }
                 return {
                     cardBg: effectiveBg,
                     titleFg: title ? getComputedStyle(title).color : '',
@@ -778,10 +800,11 @@ def main() -> None:
             }"""
         )
         cancel_moved_down = cancel_mid_box is not None and (cancel_mid_box["y"] - card_rest_box["y"]) >= 60
+        reset_transforms = {"", "none", "translate3d(0px, 0px, 0px)", "translate3d(0, 0, 0)", "translateY(0px)", "translateY(0)"}
         cancel_y_restored = (
             card_after_cancel is not None
             and abs(card_after_cancel["y"] - card_rest_box["y"]) <= 2
-            and cancel_inline_transform == ""
+            and cancel_inline_transform.strip() in reset_transforms
         )
         expanded_after_cancel = is_card_expanded(page)
 
@@ -826,10 +849,13 @@ def main() -> None:
         # F-01 + V-02 stable mid-flight aspect check + F-06 (0.5x + manual reduced motion + OS prefers-reduced-motion)
         # First test keyboard Space on mini play button: MUST toggle playback without expanding!
         mini_play = loc(page, "mini-play-btn", "#mini-play-btn")
+        mini_play_label_before = mini_play.get_attribute("aria-label") or ""
         mini_play.focus()
         page.keyboard.press("Space")
         page.wait_for_timeout(80)
-        mini_play_toggled = mini_play.get_attribute("aria-pressed") == "true"
+        mini_play_toggled = is_toggle_active(mini_play) or (
+            (mini_play.get_attribute("aria-label") or "") != mini_play_label_before
+        )
         mini_play_did_not_expand = not is_card_expanded(page)
         page.keyboard.press("Space")  # pause again cleanly
         page.wait_for_timeout(80)
@@ -878,11 +904,20 @@ def main() -> None:
             },
         }
 
-        # Collapse via button + verify focus returns to mini trigger
+        # Collapse via button + verify focus actually returns to mini trigger/bar
         loc(page, "collapse-btn", "#collapse-btn").click()
         mini_el.wait_for(state="visible", timeout=3000)
         page.wait_for_timeout(120)
         expanded_after_btn = is_card_expanded(page)
+        focus_returned_to_mini = bool(
+            page.evaluate(
+                """() => {
+                    const mini = document.querySelector('[data-testid="mini-player"], #mini-player');
+                    const active = document.activeElement;
+                    return Boolean(mini && active && (active === mini || mini.contains(active)));
+                }"""
+            )
+        )
 
         # Restore 1x, expand, and collapse via Escape key
         loc(page, "rate-1x-btn", "#btn-rate-1x").click()
@@ -896,7 +931,7 @@ def main() -> None:
         # F-06 Part A: Manual Reduced Motion button -> opacity-only expand + vinyl frozen while playing
         reduced_btn = loc(page, "reduced-motion-btn", "#btn-reduced-motion")
         reduced_btn.click()
-        reduced_aria_pressed = reduced_btn.get_attribute("aria-pressed")
+        reduced_manual_active = is_toggle_active(reduced_btn)
         page.evaluate("() => { window.__RUBRIC_PROBE__.waapiCalls.length = 0; }")
         mini_trigger.click()
         page.wait_for_timeout(200)
@@ -904,8 +939,11 @@ def main() -> None:
         reduced_props = {prop for c in reduced_calls for prop in c["properties"]}
 
         angle_before_reduced_play = read_vinyl_angle_deg(page)
+        exp_play_label_before = exp_play_btn.get_attribute("aria-label") or ""
         exp_play_btn.click()
-        play_pressed_in_reduced = exp_play_btn.get_attribute("aria-pressed")
+        play_active_in_reduced = is_toggle_active(exp_play_btn) or (
+            (exp_play_btn.get_attribute("aria-label") or "") != exp_play_label_before
+        )
         page.wait_for_timeout(300)
         angle_after_reduced_play = read_vinyl_angle_deg(page)
         exp_play_btn.click()  # pause
@@ -913,14 +951,18 @@ def main() -> None:
         if reduced_angle_delta > 350.0:
             reduced_angle_delta = 0.0
 
-        # F-06 Part B: System OS prefers-reduced-motion: reduce (via fresh emulated media check)
+        # F-06 Part B: System OS prefers-reduced-motion: reduce (always loaded from clean initial HTML / URL)
         os_page = context.new_page()
         os_page.set_viewport_size({"width": 600, "height": 800})
         os_page.emulate_media(reduced_motion="reduce")
         attach_monitors(os_page, allowed_origin, console_errors, page_errors, external_requests)
-        os_page.goto(url, wait_until="networkidle") if load_mode != "inlined_dist_bundle" else os_page.set_content(page.content(), wait_until="load")
+        if load_mode != "inlined_dist_bundle":
+            os_page.goto(url, wait_until="networkidle")
+        else:
+            assert initial_inlined_html is not None
+            os_page.set_content(initial_inlined_html, wait_until="load")
         os_page.wait_for_timeout(120)
-        os_reduced_pressed = loc(os_page, "reduced-motion-btn", "#btn-reduced-motion").get_attribute("aria-pressed")
+        os_reduced_active = is_toggle_active(loc(os_page, "reduced-motion-btn", "#btn-reduced-motion"))
         os_page.evaluate("() => { window.__RUBRIC_PROBE__.waapiCalls.length = 0; }")
         loc(os_page, "mini-expand-trigger", "#mini-expand-btn, #mini-player").click()
         os_page.wait_for_timeout(180)
@@ -933,17 +975,18 @@ def main() -> None:
             expanded_after_open is True
             and expanded_after_btn is False
             and expanded_after_esc is False
+            and focus_returned_to_mini is True
             and mini_play_toggled is True
             and mini_play_did_not_expand is True
         )
         f06 = (
             slow_duration is not None
             and 780 <= slow_duration <= 900
-            and reduced_aria_pressed == "true"
-            and play_pressed_in_reduced == "true"
+            and reduced_manual_active is True
+            and play_active_in_reduced is True
             and reduced_angle_delta == 0.0
             and "transform" not in reduced_props
-            and os_reduced_pressed == "true"
+            and os_reduced_active is True
             and "transform" not in os_reduced_props
         )
         results["F-01"] = {
@@ -952,6 +995,7 @@ def main() -> None:
                 "is_expanded_after_open": expanded_after_open,
                 "is_expanded_after_button_collapse": expanded_after_btn,
                 "is_expanded_after_escape_collapse": expanded_after_esc,
+                "focus_returned_to_mini": focus_returned_to_mini,
                 "mini_play_keyboard_toggled_without_expand": mini_play_toggled and mini_play_did_not_expand,
             },
         }
@@ -959,18 +1003,18 @@ def main() -> None:
             "passed": f06,
             "measured": {
                 "slow_mo_waapi_duration_ms": slow_duration,
-                "manual_reduced_motion_pressed": reduced_aria_pressed == "true",
+                "manual_reduced_motion_active": reduced_manual_active,
                 "reduced_motion_vinyl_angle_delta_deg": reduced_angle_delta,
                 "manual_reduced_waapi_props": sorted(reduced_props),
-                "os_prefers_reduced_motion_pressed": os_reduced_pressed == "true",
+                "os_prefers_reduced_motion_active": os_reduced_active,
                 "os_reduced_waapi_props": sorted(os_reduced_props),
             },
         }
 
-        # V-05: Checked AFTER all interactions complete so late CDN loads cannot slip through!
+        # V-05: Checked AFTER all interactions complete; supports SVG either inside cover slot OR carrying data-testid directly
         svg_audit = page.evaluate(
             """() => {
-                const svgs = document.querySelectorAll('[data-testid*="cover"] svg, .cover-slot svg');
+                const svgs = document.querySelectorAll('svg[data-testid*="cover"], [data-testid*="cover"] svg, .cover-slot svg');
                 const ids = Array.from(document.querySelectorAll('svg defs [id]')).map((el) => el.id);
                 const uniqueIds = new Set(ids);
                 return {

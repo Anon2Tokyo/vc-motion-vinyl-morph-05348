@@ -1,33 +1,89 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
-  <rect width="600" height="800" fill="#0B0E14"/>
-  <text x="300" y="42" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">KEYFRAME 03 — EXPANDED PLAYER CARD (t = 420ms)</text>
-  <rect x="90" y="68" width="420" height="680" rx="28" fill="#141923" stroke="#2A3447" stroke-width="1.5"/>
-  <rect x="276" y="84" width="48" height="5" rx="2.5" fill="#475569"/>
-  <text x="122" y="122" fill="#A7B4C9" font-family="ui-monospace, monospace" font-size="12">NOW PLAYING</text>
-  <circle cx="472" cy="117" r="14" fill="#1C2433"/>
-  <path d="M466 114 L472 120 L478 114" fill="none" stroke="#F3F6FC" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="356" cy="272" r="98" fill="#090D16" stroke="#334155" stroke-width="2"/>
-  <circle cx="356" cy="272" r="74" fill="none" stroke="#1E293B" stroke-width="1.5"/>
-  <circle cx="356" cy="272" r="50" fill="none" stroke="#1E293B" stroke-width="1.5"/>
-  <circle cx="356" cy="272" r="24" fill="#F59E0B"/>
-  <rect x="148" y="162" width="220" height="220" rx="20" fill="#1E293B" stroke="#F59E0B" stroke-width="2.5"/>
-  <circle cx="258" cy="272" r="52" fill="#F59E0B" fill-opacity="0.85"/>
-  <text x="122" y="438" fill="#F3F6FC" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Midnight Telemetry</text>
-  <text x="122" y="464" fill="#A7B4C9" font-family="system-ui, sans-serif" font-size="14">Glass Oscillator · Nocturne Studies Vol. 04</text>
-  <g fill="#38BDF8">
-    <rect x="444" y="436" width="4" height="18" rx="2"/>
-    <rect x="452" y="428" width="4" height="26" rx="2"/>
-    <rect x="460" y="432" width="4" height="22" rx="2"/>
-    <rect x="468" y="424" width="4" height="30" rx="2"/>
-    <rect x="476" y="438" width="4" height="16" rx="2"/>
+  <defs>
+    <linearGradient id="kf3CoverBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="kf3Glow" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#F59E0B" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kf3Wave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="kf3CoverClip">
+      <rect x="162" y="210" width="220" height="220" rx="20"/>
+    </clipPath>
+  </defs>
+  <rect width="600" height="800" fill="#080B11"/>
+  <text x="300" y="42" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">KEYFRAME 03 — EXPANDED PLAYER CARD (t = 420ms)</text>
+
+  <!-- Expanded Card (420x680, r=28) -->
+  <rect x="90" y="84" width="420" height="680" rx="28" fill="#141923" stroke="#2A3447" stroke-width="1.5"/>
+  <!-- Drag Handle -->
+  <rect x="276" y="102" width="48" height="5" rx="2.5" fill="#475569"/>
+  <!-- Top Bar -->
+  <text x="118" y="150" fill="#A7B4C9" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.6">NOW PLAYING</text>
+  <circle cx="466" cy="145" r="16" fill="#1C2433" stroke="#2A3447" stroke-width="1"/>
+  <path d="M460 142 L466 148 L472 142" fill="none" stroke="#F3F6FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Half-Emerged Vinyl Disc (204x204) -->
+  <circle cx="374" cy="320" r="102" fill="#090D16" stroke="#334155" stroke-width="2"/>
+  <circle cx="374" cy="320" r="82" fill="none" stroke="#1E293B" stroke-width="1.2"/>
+  <circle cx="374" cy="320" r="64" fill="none" stroke="#1E293B" stroke-width="1.2"/>
+  <circle cx="374" cy="320" r="46" fill="none" stroke="#1E293B" stroke-width="1.2"/>
+  <circle cx="374" cy="320" r="28" fill="#F59E0B"/>
+  <circle cx="374" cy="320" r="5" fill="#0B0E14"/>
+
+  <!-- Embedded Original Album Cover (220x220, r=20) -->
+  <g clip-path="url(#kf3CoverClip)">
+    <rect x="162" y="210" width="220" height="220" fill="url(#kf3CoverBg)"/>
+    <circle cx="272" cy="311" r="75" fill="url(#kf3Glow)"/>
+    <g fill="none" stroke="#94A3B8" stroke-opacity="0.22" stroke-width="1">
+      <circle cx="272" cy="311" r="35"/>
+      <circle cx="272" cy="311" r="54"/>
+      <circle cx="272" cy="311" r="72"/>
+      <line x1="182" y1="311" x2="362" y2="311"/>
+      <line x1="272" y1="226" x2="272" y2="396"/>
+    </g>
+    <circle cx="272" cy="311" r="29" fill="#0F172A" stroke="#F8FAFC" stroke-opacity="0.85" stroke-width="1.8"/>
+    <circle cx="272" cy="311" r="9" fill="#F59E0B"/>
+    <path d="M 188 373 Q 214 350, 241 373 T 294 373 T 356 373" fill="none" stroke="url(#kf3Wave)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 188 385 Q 214 367, 241 385 T 294 385 T 356 385" fill="none" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="182" y="240" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="8" letter-spacing="1.6">NOCTURNE / 04</text>
+    <text x="182" y="411" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="9" font-weight="600" letter-spacing="1">MIDNIGHT TELEMETRY</text>
   </g>
-  <rect x="122" y="512" width="356" height="8" rx="4" fill="#1C2433"/>
-  <rect x="122" y="512" width="128" height="8" rx="4" fill="#F59E0B"/>
-  <circle cx="250" cy="516" r="9" fill="#F8FAFC"/>
-  <text x="122" y="542" fill="#A7B4C9" font-family="ui-monospace, monospace" font-size="12">01:12</text>
-  <text x="442" y="542" fill="#A7B4C9" font-family="ui-monospace, monospace" font-size="12">03:48</text>
-  <circle cx="300" cy="616" r="32" fill="#F59E0B"/>
-  <rect x="291" y="604" width="6" height="24" rx="2" fill="#0B0E14"/>
-  <rect x="303" y="604" width="6" height="24" rx="2" fill="#0B0E14"/>
-  <text x="300" y="778" text-anchor="middle" fill="#64748B" font-family="ui-monospace, monospace" font-size="12">420x680px · radius 28px · cover 220x220px (r=20px) · pull >=120px dismisses</text>
+  <rect x="162" y="210" width="220" height="220" rx="20" fill="none" stroke="#F8FAFC" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Track Header + 5 Waveform Bars -->
+  <text x="118" y="494" fill="#F3F6FC" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Midnight Telemetry</text>
+  <text x="118" y="518" fill="#A7B4C9" font-family="system-ui, sans-serif" font-size="14">Glass Oscillator · Nocturne Studies Vol. 04</text>
+  <g fill="#38BDF8">
+    <rect x="446" y="496" width="4" height="14" rx="2"/>
+    <rect x="454" y="488" width="4" height="22" rx="2"/>
+    <rect x="462" y="492" width="4" height="18" rx="2"/>
+    <rect x="470" y="485" width="4" height="25" rx="2"/>
+    <rect x="478" y="498" width="4" height="12" rx="2"/>
+  </g>
+
+  <!-- Magnetic Scrubber + Elapsed / Remaining Time -->
+  <rect x="118" y="568" width="364" height="6" rx="3" fill="#1C2433"/>
+  <rect x="118" y="568" width="115" height="6" rx="3" fill="#F59E0B"/>
+  <circle cx="233" cy="571" r="8" fill="#F8FAFC"/>
+  <text x="118" y="596" fill="#A7B4C9" font-family="ui-monospace, monospace" font-size="12">01:12</text>
+  <text x="482" y="596" text-anchor="end" fill="#A7B4C9" font-family="ui-monospace, monospace" font-size="12">-02:36</text>
+
+  <!-- Primary Controls (-15s / Play-Pause / +15s) -->
+  <rect x="180" y="654" width="56" height="38" rx="12" fill="#1C2433" stroke="#2A3447" stroke-width="1"/>
+  <text x="208" y="678" text-anchor="middle" fill="#F3F6FC" font-family="ui-monospace, monospace" font-size="13" font-weight="600">−15s</text>
+  <circle cx="300" cy="673" r="32" fill="#F59E0B"/>
+  <polygon points="292,661 292,685 312,673" fill="#0B0E14"/>
+  <rect x="364" y="654" width="56" height="38" rx="12" fill="#1C2433" stroke="#2A3447" stroke-width="1"/>
+  <text x="392" y="678" text-anchor="middle" fill="#F3F6FC" font-family="ui-monospace, monospace" font-size="13" font-weight="600">+15s</text>
+
+  <text x="300" y="790" text-anchor="middle" fill="#64748B" font-family="ui-monospace, monospace" font-size="11">420×680px · r=28px · cover 220×220px (r=20px) · pull ≥120px dismisses</text>
 </svg>

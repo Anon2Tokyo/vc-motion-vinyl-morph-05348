@@ -1,13 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
-  <rect width="600" height="800" fill="#0B0E14"/>
-  <text x="300" y="58" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">KEYFRAME 02 — MID-TRANSITION FLIP MORPH (t ≈ 210ms)</text>
-  <rect x="90" y="250" width="420" height="440" rx="24" fill="#141923" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.5"/>
-  <circle cx="332" cy="390" r="76" fill="#0F172A" stroke="#334155" stroke-width="2" opacity="0.72"/>
-  <rect x="175" y="305" width="146" height="146" rx="16" fill="#1E293B" stroke="#F59E0B" stroke-width="2.5"/>
-  <circle cx="248" cy="378" r="36" fill="#F59E0B" fill-opacity="0.8"/>
-  <rect x="130" y="492" width="210" height="16" rx="6" fill="#F3F6FC" fill-opacity="0.55"/>
-  <rect x="130" y="520" width="140" height="11" rx="5" fill="#A7B4C9" fill-opacity="0.45"/>
-  <rect x="130" y="564" width="340" height="6" rx="3" fill="#2A3447" fill-opacity="0.6"/>
-  <rect x="130" y="564" width="110" height="6" rx="3" fill="#F59E0B" fill-opacity="0.65"/>
-  <text x="300" y="742" text-anchor="middle" fill="#64748B" font-family="ui-monospace, monospace" font-size="12">WAAPI transform + opacity only · 420ms cubic-bezier(0.22,1,0.36,1) · stagger 40ms</text>
+  <defs>
+    <linearGradient id="kf2CoverBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="kf2Glow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kf2Wave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="kf2CoverClip">
+      <rect x="148" y="346" width="152" height="152" rx="16"/>
+    </clipPath>
+  </defs>
+  <rect width="600" height="800" fill="#080B11"/>
+  <text x="300" y="54" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">KEYFRAME 02 — MID-TRANSITION FLIP MORPH (t ≈ 100ms)</text>
+
+  <!-- Expanding Card Mid-Flight -->
+  <rect x="90" y="248" width="420" height="466" rx="24" fill="#141923" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5"/>
+
+  <!-- Vinyl Emerging Right -->
+  <g opacity="0.62">
+    <circle cx="322" cy="422" r="82" fill="#090D16" stroke="#334155" stroke-width="2"/>
+    <circle cx="322" cy="422" r="60" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    <circle cx="322" cy="422" r="40" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    <circle cx="322" cy="422" r="20" fill="#F59E0B"/>
+  </g>
+
+  <!-- Independent Top-Level Shared Cover Scaling Uniformly (Square Aspect Preserved) -->
+  <g clip-path="url(#kf2CoverClip)">
+    <rect x="148" y="346" width="152" height="152" fill="url(#kf2CoverBg)"/>
+    <circle cx="224" cy="416" r="52" fill="url(#kf2Glow)"/>
+    <circle cx="224" cy="416" r="20" fill="#0F172A" stroke="#F8FAFC" stroke-opacity="0.85" stroke-width="1.5"/>
+    <circle cx="224" cy="416" r="6" fill="#F59E0B"/>
+    <path d="M 166 458 Q 184 442, 202 458 T 238 458 T 282 458" fill="none" stroke="url(#kf2Wave)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <rect x="148" y="346" width="152" height="152" rx="16" fill="none" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.5"/>
+
+  <!-- Staggered Children Fading In (40ms step) -->
+  <text x="122" y="294" fill="#A7B4C9" fill-opacity="0.72" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.5">NOW PLAYING</text>
+  <rect x="122" y="534" width="210" height="15" rx="6" fill="#F3F6FC" fill-opacity="0.52"/>
+  <rect x="122" y="560" width="146" height="10" rx="5" fill="#A7B4C9" fill-opacity="0.38"/>
+  <rect x="122" y="604" width="356" height="6" rx="3" fill="#2A3447" fill-opacity="0.5"/>
+  <rect x="122" y="604" width="112" height="6" rx="3" fill="#F59E0B" fill-opacity="0.55"/>
+  <circle cx="300" cy="664" r="26" fill="#F59E0B" fill-opacity="0.38"/>
+
+  <text x="300" y="758" text-anchor="middle" fill="#64748B" font-family="ui-monospace, monospace" font-size="11">Independent Shared Cover Ghost · transform &amp; opacity only · 420ms · stagger 40ms</text>
 </svg>

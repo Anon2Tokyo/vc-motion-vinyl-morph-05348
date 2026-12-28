@@ -1,12 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
-  <rect width="600" height="800" fill="#0B0E14"/>
-  <text x="300" y="58" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">KEYFRAME 01 — COLLAPSED MINI-BAR (t = 0ms)</text>
-  <rect x="90" y="650" width="420" height="76" rx="18" fill="#141923" stroke="#2A3447" stroke-width="1.5"/>
-  <rect x="104" y="662" width="52" height="52" rx="10" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
-  <circle cx="130" cy="688" r="14" fill="#F59E0B" fill-opacity="0.85"/>
-  <text x="172" y="684" fill="#F3F6FC" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Midnight Telemetry</text>
-  <text x="172" y="705" fill="#A7B4C9" font-family="system-ui, sans-serif" font-size="13">Glass Oscillator · 01:12 / 03:48</text>
-  <circle cx="474" cy="688" r="20" fill="#F59E0B"/>
-  <polygon points="469,679 469,697 484,688" fill="#0B0E14"/>
-  <text x="300" y="760" text-anchor="middle" fill="#64748B" font-family="ui-monospace, monospace" font-size="12">420x76px · radius 18px · cover 52x52px (r=10px)</text>
+  <defs>
+    <radialGradient id="kf1Stage" cx="50%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#162033"/>
+      <stop offset="100%" stop-color="#0B0E14"/>
+    </radialGradient>
+    <linearGradient id="kf1CoverBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="kf1Glow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kf1Wave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="kf1CoverClip">
+      <rect x="104" y="708" width="52" height="52" rx="10"/>
+    </clipPath>
+  </defs>
+  <rect width="600" height="800" fill="url(#kf1Stage)"/>
+  <text x="300" y="54" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">KEYFRAME 01 — COLLAPSED MINI-BAR (t = 0ms)</text>
+
+  <!-- Ambient Stage Copy -->
+  <text x="300" y="318" text-anchor="middle" fill="#F59E0B" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">SHARED-ELEMENT FLIP MORPH</text>
+  <text x="300" y="356" text-anchor="middle" fill="#F3F6FC" font-family="system-ui, sans-serif" font-size="30" font-weight="700">Midnight Telemetry</text>
+  <text x="300" y="384" text-anchor="middle" fill="#A7B4C9" font-family="system-ui, sans-serif" font-size="13">Tap bottom mini-bar to expand into vinyl player card</text>
+
+  <!-- Collapsed Mini-Player (420x76, r=18) -->
+  <rect x="90" y="696" width="420" height="76" rx="18" fill="#141923" stroke="#2A3447" stroke-width="1.5"/>
+  <!-- Embedded Mini Album Cover (52x52, r=10) -->
+  <g clip-path="url(#kf1CoverClip)">
+    <rect x="104" y="708" width="52" height="52" fill="url(#kf1CoverBg)"/>
+    <circle cx="130" cy="732" r="18" fill="url(#kf1Glow)"/>
+    <circle cx="130" cy="732" r="7" fill="#0F172A" stroke="#F8FAFC" stroke-opacity="0.85" stroke-width="1"/>
+    <circle cx="130" cy="732" r="2.5" fill="#F59E0B"/>
+    <path d="M 110 747 Q 117 742, 123 747 T 136 747 T 150 747" fill="none" stroke="url(#kf1Wave)" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <rect x="104" y="708" width="52" height="52" rx="10" fill="none" stroke="#F8FAFC" stroke-opacity="0.14" stroke-width="1"/>
+
+  <text x="170" y="730" fill="#F3F6FC" font-family="system-ui, sans-serif" font-size="15" font-weight="600">Midnight Telemetry</text>
+  <text x="170" y="751" fill="#A7B4C9" font-family="system-ui, sans-serif" font-size="13">Glass Oscillator · 01:12 / 03:48</text>
+  <circle cx="475" cy="734" r="21" fill="#F59E0B"/>
+  <polygon points="470,725 470,743 485,734" fill="#0B0E14"/>
+
+  <text x="300" y="790" text-anchor="middle" fill="#64748B" font-family="ui-monospace, monospace" font-size="11">420×76px · r=18px · cover 52×52px (r=10px)</text>
 </svg>

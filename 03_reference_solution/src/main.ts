@@ -1,50 +1,26 @@
 import './styles.css';
 
-interface MotionTelemetry {
-  topicId: string;
-  isExpanded: boolean;
-  isPlaying: boolean;
-  playbackRate: number;
-  reducedMotionActive: boolean;
-  currentTimeSec: number;
-  durationSec: number;
-  vinylAngleDeg: number;
-  vinylAngularVel: number;
-  lastMorphDurationMs: number | null;
-  lastStaggerDelaysMs: number[];
-  animatedProperties: string[];
-  layoutThrashCount: number;
-  dismissCount: number;
-  snapBackCount: number;
-  pointerCancelCount: number;
-}
-
-declare global {
-  interface Window {
-    __MOTION_TELEMETRY__: MotionTelemetry;
-  }
-}
-
-const ALBUM_COVER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Midnight Telemetry Album Cover">
+function createAlbumCoverSvg(prefix: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Midnight Telemetry Album Cover">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="${prefix}-bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0F172A"/>
       <stop offset="55%" stop-color="#1E293B"/>
       <stop offset="100%" stop-color="#312E81"/>
     </linearGradient>
-    <radialGradient id="sunGlow" cx="50%" cy="46%" r="42%">
+    <radialGradient id="${prefix}-sunGlow" cx="50%" cy="46%" r="42%">
       <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
       <stop offset="48%" stop-color="#F59E0B" stop-opacity="0.72"/>
       <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="${prefix}-waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#38BDF8"/>
       <stop offset="50%" stop-color="#818CF8"/>
       <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
   </defs>
-  <rect width="400" height="400" rx="28" fill="url(#bgGrad)"/>
-  <circle cx="200" cy="184" r="136" fill="url(#sunGlow)"/>
+  <rect width="400" height="400" rx="28" fill="url(#${prefix}-bgGrad)"/>
+  <circle cx="200" cy="184" r="136" fill="url(#${prefix}-sunGlow)"/>
   <g fill="none" stroke="#94A3B8" stroke-opacity="0.22" stroke-width="1.5">
     <circle cx="200" cy="184" r="64"/>
     <circle cx="200" cy="184" r="98"/>
@@ -54,14 +30,16 @@ const ALBUM_COVER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
   </g>
   <circle cx="200" cy="184" r="52" fill="#0F172A" stroke="#F8FAFC" stroke-opacity="0.85" stroke-width="3"/>
   <circle cx="200" cy="184" r="16" fill="#F59E0B"/>
-  <path d="M 48 296 Q 96 254, 144 296 T 240 296 T 352 296" fill="none" stroke="url(#waveGrad)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 48 296 Q 96 254, 144 296 T 240 296 T 352 296" fill="none" stroke="url(#${prefix}-waveGrad)" stroke-width="6" stroke-linecap="round"/>
   <path d="M 48 318 Q 96 286, 144 318 T 240 318 T 352 318" fill="none" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
   <text x="36" y="54" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="3">NOCTURNE / 04</text>
   <text x="36" y="366" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" letter-spacing="1.5">MIDNIGHT TELEMETRY</text>
 </svg>`;
+}
 
 const SPEC = {
   durationSec: 228,
+  initialTimeSec: 72,
   morphDurationMs: 420,
   morphEasing: 'cubic-bezier(0.22, 1, 0.36, 1)',
   staggerStepMs: 40,
@@ -71,18 +49,25 @@ const SPEC = {
   vinylTargetVel: 108,
   vinylDecelLambda: 4.2,
   vinylAccelLambda: 6.0,
+  waveRestScale: 0.22,
 };
 
 // DOM References
+const ambientCopy = document.getElementById('ambient-copy') as HTMLElement;
 const miniPlayer = document.getElementById('mini-player') as HTMLDivElement;
-const miniCover = document.getElementById('mini-cover') as HTMLDivElement;
+const miniExpandBtn = document.getElementById('mini-expand-btn') as HTMLButtonElement;
+const miniCover = document.getElementById('mini-cover') as HTMLSpanElement;
 const miniTime = document.getElementById('mini-time') as HTMLSpanElement;
 const miniPlayBtn = document.getElementById('mini-play-btn') as HTMLButtonElement;
 
 const expandedBackdrop = document.getElementById('expanded-backdrop') as HTMLDivElement;
 const expandedCard = document.getElementById('expanded-card') as HTMLElement;
+const expandedCardSurface = document.getElementById('expanded-card-surface') as HTMLDivElement;
+const expandedCardContent = document.getElementById('expanded-card-content') as HTMLDivElement;
 const expandedCover = document.getElementById('expanded-cover') as HTMLDivElement;
+const morphCoverGhost = document.getElementById('morph-cover-ghost') as HTMLDivElement;
 const collapseBtn = document.getElementById('collapse-btn') as HTMLButtonElement;
+const vinylWrap = document.getElementById('vinyl-wrap') as HTMLDivElement;
 const vinylDisc = document.getElementById('vinyl-disc') as HTMLDivElement;
 const expandedPlayBtn = document.getElementById('expanded-play-btn') as HTMLButtonElement;
 const prevBtn = document.getElementById('prev-btn') as HTMLButtonElement;
@@ -92,6 +77,7 @@ const scrubberTrack = document.getElementById('scrubber-track') as HTMLDivElemen
 const scrubberFill = document.getElementById('scrubber-fill') as HTMLDivElement;
 const scrubberThumb = document.getElementById('scrubber-thumb') as HTMLDivElement;
 const timeElapsed = document.getElementById('time-elapsed') as HTMLSpanElement;
+const timeRemaining = document.getElementById('time-remaining') as HTMLSpanElement;
 
 const btnRate1x = document.getElementById('btn-rate-1x') as HTMLButtonElement;
 const btnRate05x = document.getElementById('btn-rate-05x') as HTMLButtonElement;
@@ -102,9 +88,10 @@ const staggerNodes = Array.from(
 ).sort((a, b) => Number(a.dataset.stagger) - Number(b.dataset.stagger));
 const waveBars = Array.from(document.querySelectorAll<HTMLSpanElement>('.wave-bar'));
 
-// Inject original SVG album cover into both shared slots
-miniCover.innerHTML = ALBUM_COVER_SVG;
-expandedCover.innerHTML = ALBUM_COVER_SVG;
+// Inject original SVG album cover into each slot with unique <defs> IDs
+miniCover.innerHTML = createAlbumCoverSvg('mini');
+expandedCover.innerHTML = createAlbumCoverSvg('exp');
+morphCoverGhost.innerHTML = createAlbumCoverSvg('ghost');
 
 // State
 let isExpanded = false;
@@ -112,32 +99,32 @@ let isAnimating = false;
 let isPlaying = false;
 let playbackRate = 1.0;
 const mediaReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-let manualReducedMotion = false;
+let reducedMotionOverride: boolean | null = null;
 
-let currentTimeSec = 72; // 01:12
+let currentTimeSec = SPEC.initialTimeSec;
 let vinylAngleDeg = 0;
 let vinylAngularVel = 0;
+let wavePhaseSec = 0;
+const waveScales = waveBars.map(() => SPEC.waveRestScale);
 
-// Telemetry exposed for automated Playwright rubric verification
-const telemetry: MotionTelemetry = {
-  topicId: 'vc_ref_motion_vinyl_morph_v1',
-  isExpanded,
-  isPlaying,
-  playbackRate,
-  reducedMotionActive: mediaReducedQuery.matches,
-  currentTimeSec,
-  durationSec: SPEC.durationSec,
-  vinylAngleDeg,
-  vinylAngularVel,
-  lastMorphDurationMs: null,
-  lastStaggerDelaysMs: [],
-  animatedProperties: [],
-  layoutThrashCount: 0,
-  dismissCount: 0,
-  snapBackCount: 0,
-  pointerCancelCount: 0,
-};
-window.__MOTION_TELEMETRY__ = telemetry;
+// Cached scrubber geometry & last-rendered strings (zero per-frame DOM reads)
+let cachedTrackWidth = 364;
+let lastFormattedElapsed = '';
+let lastFormattedRemaining = '';
+let activeSnapAnim: Animation | null = null;
+let suppressBackdropClick = false;
+let rafId: number | null = null;
+let lastFrameTs = performance.now();
+
+const trackResizeObserver = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.contentRect.width > 0) {
+      cachedTrackWidth = entry.contentRect.width;
+      syncScrubberUI();
+    }
+  }
+});
+trackResizeObserver.observe(scrubberTrack);
 
 function safeSetPointerCapture(el: Element, pointerId: number): void {
   try {
@@ -158,23 +145,34 @@ function safeReleasePointerCapture(el: Element, pointerId: number): void {
 }
 
 function isReducedMotion(): boolean {
-  return manualReducedMotion || mediaReducedQuery.matches;
+  return reducedMotionOverride !== null ? reducedMotionOverride : mediaReducedQuery.matches;
 }
 
-function recordAnimatedProps(keyframes: Keyframe[]): void {
-  const propSet = new Set<string>(telemetry.animatedProperties);
-  for (const frame of keyframes) {
-    for (const key of Object.keys(frame)) {
-      if (key !== 'offset' && key !== 'easing' && key !== 'composite') {
-        propSet.add(key);
-        if (key !== 'transform' && key !== 'opacity') {
-          telemetry.layoutThrashCount += 1;
-        }
-      }
-    }
-  }
-  telemetry.animatedProperties = Array.from(propSet);
+function syncWaveBarsToRest(): void {
+  waveBars.forEach((bar, i) => {
+    waveScales[i] = SPEC.waveRestScale;
+    bar.style.transform = `scaleY(${SPEC.waveRestScale.toFixed(3)})`;
+  });
 }
+
+function syncReducedMotionUI(): void {
+  const active = isReducedMotion();
+  document.documentElement.classList.toggle('reduced-motion', active);
+  btnReducedMotion.classList.toggle('active', active);
+  btnReducedMotion.setAttribute('aria-pressed', String(active));
+  btnReducedMotion.textContent = `减弱动效: ${active ? '开' : '关'}`;
+  if (active) {
+    vinylAngularVel = 0;
+    syncWaveBarsToRest();
+  }
+}
+
+mediaReducedQuery.addEventListener('change', () => {
+  if (reducedMotionOverride === null) {
+    syncReducedMotionUI();
+    if (isPlaying) ensureTickRunning();
+  }
+});
 
 function formatTime(seconds: number): string {
   const clamped = Math.max(0, Math.min(SPEC.durationSec, Math.floor(seconds)));
@@ -183,32 +181,56 @@ function formatTime(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function syncScrubberUI(isActive = false): void {
-  const ratio = Math.max(0, Math.min(1, currentTimeSec / SPEC.durationSec));
+function syncScrubberUI(): void {
+  const clamped = Math.max(0, Math.min(SPEC.durationSec, currentTimeSec));
+  const ratio = clamped / SPEC.durationSec;
   scrubberFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
-  const trackWidth = scrubberTrack.clientWidth || 364;
-  const thumbX = ratio * trackWidth;
-  const scale = isActive ? 1.28 : 0.95;
-  scrubberThumb.style.transform = `translateX(${thumbX.toFixed(2)}px) scale(${scale})`;
-  const formatted = formatTime(currentTimeSec);
-  timeElapsed.textContent = formatted;
-  miniTime.textContent = formatted;
-  scrubberTrack.setAttribute('aria-valuenow', String(Math.round(currentTimeSec)));
-  telemetry.currentTimeSec = Number(currentTimeSec.toFixed(2));
+  const thumbX = ratio * cachedTrackWidth;
+  scrubberThumb.style.transform = `translateX(${thumbX.toFixed(2)}px)`;
+
+  const elapsedSec = Math.floor(clamped);
+  const remainingSec = Math.max(0, SPEC.durationSec - elapsedSec);
+  const formattedElapsed = formatTime(elapsedSec);
+  const formattedRemaining = `-${formatTime(remainingSec)}`;
+
+  if (formattedElapsed !== lastFormattedElapsed) {
+    lastFormattedElapsed = formattedElapsed;
+    timeElapsed.textContent = formattedElapsed;
+    miniTime.textContent = formattedElapsed;
+    scrubberTrack.setAttribute('aria-valuenow', String(elapsedSec));
+    scrubberTrack.setAttribute('aria-valuetext', `${formattedElapsed} / ${formatTime(SPEC.durationSec)}`);
+  }
+  if (formattedRemaining !== lastFormattedRemaining) {
+    lastFormattedRemaining = formattedRemaining;
+    timeRemaining.textContent = formattedRemaining;
+  }
 }
 
 function syncPlayUI(): void {
+  const label = isPlaying ? '暂停' : '播放';
   miniPlayBtn.classList.toggle('is-playing', isPlaying);
   expandedPlayBtn.classList.toggle('is-playing', isPlaying);
-  telemetry.isPlaying = isPlaying;
+  miniPlayBtn.setAttribute('aria-label', label);
+  expandedPlayBtn.setAttribute('aria-label', label);
+  miniPlayBtn.setAttribute('aria-pressed', String(isPlaying));
+  expandedPlayBtn.setAttribute('aria-pressed', String(isPlaying));
 }
 
 function togglePlay(): void {
   isPlaying = !isPlaying;
   syncPlayUI();
+  ensureTickRunning();
 }
 
-// FLIP Shared-Element Expand
+function seekTo(nextSec: number): void {
+  currentTimeSec = Math.max(0, Math.min(SPEC.durationSec, nextSec));
+  syncScrubberUI();
+}
+
+// True Shared-Element FLIP Expand:
+// - Top-level #morph-cover-ghost scales uniformly (1:1 aspect) without parent scaleY distortion
+// - #expanded-card-surface absorbs non-uniform card shell scaling so buttons, text, and vinyl never squash
+// - fill:'forwards' + immediate handoff on ghostAnim.finished eliminates any end-of-flight flash
 async function expandPlayer(): Promise<void> {
   if (isExpanded || isAnimating) return;
   isAnimating = true;
@@ -219,169 +241,244 @@ async function expandPlayer(): Promise<void> {
 
   // Switch to expanded layout
   miniPlayer.classList.add('is-hidden');
-  miniPlayer.setAttribute('aria-expanded', 'true');
+  miniExpandBtn.setAttribute('aria-expanded', 'true');
+  ambientCopy.classList.add('is-obscured');
   expandedBackdrop.classList.remove('hidden');
   expandedBackdrop.setAttribute('aria-hidden', 'false');
   isExpanded = true;
-  telemetry.isExpanded = true;
-  syncScrubberUI(false);
 
-  // LAST: measure expanded card & expanded cover
+  // LAST: single batched layout read for expanded card, cover & scrubber width
   const lastCardRect = expandedCard.getBoundingClientRect();
   const lastCoverRect = expandedCover.getBoundingClientRect();
+  const measuredTrackWidth = scrubberTrack.clientWidth;
+  if (measuredTrackWidth > 0) {
+    cachedTrackWidth = measuredTrackWidth;
+  }
+  syncScrubberUI();
 
-  const reduced = isReducedMotion();
-  telemetry.reducedMotionActive = reduced;
-
-  if (reduced) {
-    const kf: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
-    recordAnimatedProps(kf);
-    const anim = expandedCard.animate(kf, { duration: 120, easing: 'ease-out' });
-    telemetry.lastMorphDurationMs = 120;
-    telemetry.lastStaggerDelaysMs = staggerNodes.map(() => 0);
+  if (isReducedMotion()) {
+    const anim = expandedCard.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 120,
+      easing: 'ease-out',
+    });
     await anim.finished.catch(() => undefined);
+    collapseBtn.focus({ preventScroll: true });
     isAnimating = false;
     return;
   }
 
-  // INVERT: compute transform-only deltas (Zero Layout Thrash)
+  // INVERT: compositor-only deltas
   const cardDx = firstCardRect.left + firstCardRect.width / 2 - (lastCardRect.left + lastCardRect.width / 2);
   const cardDy = firstCardRect.top + firstCardRect.height / 2 - (lastCardRect.top + lastCardRect.height / 2);
   const cardSx = firstCardRect.width / lastCardRect.width;
   const cardSy = firstCardRect.height / lastCardRect.height;
 
-  const coverDx = firstCoverRect.left + firstCoverRect.width / 2 - (lastCoverRect.left + lastCoverRect.width / 2);
-  const coverDy = firstCoverRect.top + firstCoverRect.height / 2 - (lastCoverRect.top + lastCoverRect.height / 2);
   const coverSx = firstCoverRect.width / lastCoverRect.width;
   const coverSy = firstCoverRect.height / lastCoverRect.height;
-
   const duration = Math.round(SPEC.morphDurationMs / playbackRate);
-  telemetry.lastMorphDurationMs = duration;
 
-  const backdropKf: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
-  const cardKf: Keyframe[] = [
-    { transform: `translate3d(${cardDx}px, ${cardDy}px, 0) scale(${cardSx}, ${cardSy})`, opacity: 0.9 },
-    { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-  ];
-  const coverKf: Keyframe[] = [
-    { transform: `translate3d(${coverDx - 28}px, ${coverDy}px, 0) scale(${coverSx}, ${coverSy})` },
-    { transform: 'translate3d(-28px, 0, 0) scale(1, 1)' },
-  ];
-  const vinylKf: Keyframe[] = [
-    { transform: `translate3d(-44px, 0, 0) scale(0.84) rotate(${vinylAngleDeg}deg)`, opacity: 0 },
-    { transform: `translate3d(0, 0, 0) scale(1) rotate(${vinylAngleDeg}deg)`, opacity: 1 },
-  ];
+  // Sync ghost box dimensions with expanded cover (handles responsive sizes cleanly)
+  morphCoverGhost.style.width = `${lastCoverRect.width}px`;
+  morphCoverGhost.style.height = `${lastCoverRect.height}px`;
+  expandedCover.classList.add('is-morph-hidden');
+  morphCoverGhost.classList.remove('hidden');
 
-  recordAnimatedProps([...backdropKf, ...cardKf, ...coverKf, ...vinylKf]);
+  const backdropAnim = expandedBackdrop.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration,
+    easing: SPEC.morphEasing,
+  });
 
-  const anims: Animation[] = [
-    expandedBackdrop.animate(backdropKf, { duration, easing: SPEC.morphEasing }),
-    expandedCard.animate(cardKf, { duration, easing: SPEC.morphEasing }),
-    expandedCover.animate(coverKf, { duration, easing: SPEC.morphEasing }),
-    vinylDisc.animate(vinylKf, { duration: Math.round(duration * 1.05), easing: SPEC.morphEasing }),
-  ];
+  // Card surface handles shell morph (opaque so ambient copy never bleeds through)
+  const surfaceAnim = expandedCardSurface.animate(
+    [
+      { transform: `translate3d(${cardDx}px, ${cardDy}px, 0) scale(${cardSx}, ${cardSy})`, opacity: 1 },
+      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+    ],
+    { duration, easing: SPEC.morphEasing }
+  );
 
-  const delays: number[] = [];
-  staggerNodes.forEach((node, idx) => {
-    const delay = Math.round((idx * SPEC.staggerStepMs) / playbackRate);
-    delays.push(delay);
-    const childKf: Keyframe[] = [
-      { transform: 'translate3d(0, 14px, 0)', opacity: 0 },
-      { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-    ];
-    recordAnimatedProps(childKf);
-    anims.push(
-      node.animate(childKf, {
+  // Independent top-level ghost cover scales uniformly without squashing
+  const ghostAnim = morphCoverGhost.animate(
+    [
+      { transform: `translate3d(${firstCoverRect.left}px, ${firstCoverRect.top}px, 0) scale(${coverSx}, ${coverSy})` },
+      { transform: `translate3d(${lastCoverRect.left}px, ${lastCoverRect.top}px, 0) scale(1, 1)` },
+    ],
+    { duration, easing: SPEC.morphEasing, fill: 'forwards' }
+  );
+
+  // Outer vinyl wrapper translates/fades while inner #vinyl-disc keeps spinning uninterrupted
+  const vinylAnim = vinylWrap.animate(
+    [
+      { transform: 'translate3d(-44px, 0, 0) scale(0.84)', opacity: 0 },
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+    ],
+    { duration: Math.round(duration * 1.05), easing: SPEC.morphEasing }
+  );
+
+  // Seamless handoff immediately when ghost lands (prevents snapping back to (0,0) while vinyl finishes)
+  const handoffDone = ghostAnim.finished
+    .catch(() => undefined)
+    .then(() => {
+      expandedCover.classList.remove('is-morph-hidden');
+      morphCoverGhost.classList.add('hidden');
+      ghostAnim.cancel();
+    });
+
+  const staggerAnims = staggerNodes.map((node, idx) =>
+    node.animate(
+      [
+        { transform: 'translate3d(0, 14px, 0)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+      ],
+      {
         duration: Math.round(280 / playbackRate),
-        delay,
+        delay: Math.round((idx * SPEC.staggerStepMs) / playbackRate),
         easing: SPEC.morphEasing,
         fill: 'backwards',
-      })
-    );
-  });
-  telemetry.lastStaggerDelaysMs = delays;
+      }
+    )
+  );
 
-  await Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+  const dragHandle = document.getElementById('drag-handle') as HTMLDivElement;
+  const handleAnim = dragHandle.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: Math.round(240 / playbackRate),
+    delay: Math.round(60 / playbackRate),
+    easing: SPEC.morphEasing,
+    fill: 'backwards',
+  });
+
+  await Promise.all([
+    backdropAnim.finished.catch(() => undefined),
+    surfaceAnim.finished.catch(() => undefined),
+    vinylAnim.finished.catch(() => undefined),
+    handleAnim.finished.catch(() => undefined),
+    handoffDone,
+    ...staggerAnims.map((a) => a.finished.catch(() => undefined)),
+  ]);
+
+  collapseBtn.focus({ preventScroll: true });
   isAnimating = false;
 }
 
-// Reverse FLIP Collapse
+// Reverse True Shared-Element FLIP Collapse
 async function collapsePlayer(fromDragOffsetY = 0): Promise<void> {
   if (!isExpanded || isAnimating) return;
   isAnimating = true;
 
+  if (activeSnapAnim) {
+    activeSnapAnim.cancel();
+    activeSnapAnim = null;
+  }
+
+  // FIRST: measure current on-screen card & cover rects
   const firstCardRect = expandedCard.getBoundingClientRect();
   const firstCoverRect = expandedCover.getBoundingClientRect();
 
-  // Temporarily measure target mini positions
+  // Temporarily reveal mini-player to measure exact target rects
   miniPlayer.classList.remove('is-hidden');
   const targetCardRect = miniPlayer.getBoundingClientRect();
   const targetCoverRect = miniCover.getBoundingClientRect();
   miniPlayer.classList.add('is-hidden');
 
-  const reduced = isReducedMotion();
-  telemetry.reducedMotionActive = reduced;
+  const cancelList: Animation[] = [];
 
-  if (reduced) {
-    const kf: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
-    recordAnimatedProps(kf);
-    const anim = expandedCard.animate(kf, { duration: 100, easing: 'ease-in' });
-    telemetry.lastMorphDurationMs = 100;
+  if (isReducedMotion()) {
+    const anim = expandedCard.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 100,
+      easing: 'ease-in',
+      fill: 'forwards',
+    });
+    cancelList.push(anim);
     await anim.finished.catch(() => undefined);
   } else {
-    const dx = targetCardRect.left + targetCardRect.width / 2 - (firstCardRect.left + firstCardRect.width / 2);
-    const dy = targetCardRect.top + targetCardRect.height / 2 - (firstCardRect.top + firstCardRect.height / 2);
+    // Explicit untransformed card center makes target delta crystal clear
+    const baseCardCenterX = firstCardRect.left + firstCardRect.width / 2;
+    const baseCardCenterY = firstCardRect.top + firstCardRect.height / 2 - fromDragOffsetY;
+    const targetDx = targetCardRect.left + targetCardRect.width / 2 - baseCardCenterX;
+    const targetDy = targetCardRect.top + targetCardRect.height / 2 - baseCardCenterY;
     const sx = targetCardRect.width / firstCardRect.width;
     const sy = targetCardRect.height / firstCardRect.height;
 
-    const coverDx = targetCoverRect.left + targetCoverRect.width / 2 - (firstCoverRect.left + firstCoverRect.width / 2);
-    const coverDy = targetCoverRect.top + targetCoverRect.height / 2 - (firstCoverRect.top + firstCoverRect.height / 2);
     const coverSx = targetCoverRect.width / firstCoverRect.width;
     const coverSy = targetCoverRect.height / firstCoverRect.height;
-
     const duration = Math.round(SPEC.morphDurationMs / playbackRate);
-    telemetry.lastMorphDurationMs = duration;
 
-    const cardKf: Keyframe[] = [
-      { transform: `translate3d(0, ${fromDragOffsetY}px, 0) scale(1, 1)`, opacity: 1 },
-      { transform: `translate3d(${dx}px, ${dy + fromDragOffsetY}px, 0) scale(${sx}, ${sy})`, opacity: 0.2 },
-    ];
-    const coverKf: Keyframe[] = [
-      { transform: 'translate3d(-28px, 0, 0) scale(1, 1)' },
-      { transform: `translate3d(${coverDx - 28}px, ${coverDy}px, 0) scale(${coverSx}, ${coverSy})` },
-    ];
-    const backdropKf: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
-    recordAnimatedProps([...cardKf, ...coverKf, ...backdropKf]);
+    // Clear inline drag transform on outer card and transfer offset cleanly into WAAPI keyframes
+    expandedCard.style.transform = '';
+    morphCoverGhost.style.width = `${firstCoverRect.width}px`;
+    morphCoverGhost.style.height = `${firstCoverRect.height}px`;
+    expandedCover.classList.add('is-morph-hidden');
+    morphCoverGhost.classList.remove('hidden');
 
-    const anims = [
-      expandedCard.animate(cardKf, { duration, easing: SPEC.morphEasing }),
-      expandedCover.animate(coverKf, { duration, easing: SPEC.morphEasing }),
-      expandedBackdrop.animate(backdropKf, { duration, easing: SPEC.morphEasing }),
-    ];
-    await Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+    // All collapse animations use fill:'forwards' and are canceled AFTER hiding to prevent any end-of-flight flash
+    const surfaceAnim = expandedCardSurface.animate(
+      [
+        { transform: `translate3d(0, ${fromDragOffsetY}px, 0) scale(1, 1)`, opacity: 1 },
+        { transform: `translate3d(${targetDx}px, ${targetDy}px, 0) scale(${sx}, ${sy})`, opacity: 0.2 },
+      ],
+      { duration, easing: SPEC.morphEasing, fill: 'forwards' }
+    );
+    const contentAnim = expandedCardContent.animate(
+      [
+        { transform: `translate3d(0, ${fromDragOffsetY}px, 0)`, opacity: 1 },
+        { transform: `translate3d(0, ${fromDragOffsetY + 24}px, 0)`, opacity: 0 },
+      ],
+      { duration: Math.round(duration * 0.45), easing: 'ease-in', fill: 'forwards' }
+    );
+    const ghostAnim = morphCoverGhost.animate(
+      [
+        { transform: `translate3d(${firstCoverRect.left}px, ${firstCoverRect.top}px, 0) scale(1, 1)` },
+        { transform: `translate3d(${targetCoverRect.left}px, ${targetCoverRect.top}px, 0) scale(${coverSx}, ${coverSy})` },
+      ],
+      { duration, easing: SPEC.morphEasing, fill: 'forwards' }
+    );
+    const vinylAnim = vinylWrap.animate(
+      [
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: 'translate3d(-36px, 0, 0) scale(0.84)', opacity: 0 },
+      ],
+      { duration: Math.round(duration * 0.55), easing: SPEC.morphEasing, fill: 'forwards' }
+    );
+    const backdropAnim = expandedBackdrop.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration,
+      easing: SPEC.morphEasing,
+      fill: 'forwards',
+    });
+
+    cancelList.push(surfaceAnim, contentAnim, ghostAnim, vinylAnim, backdropAnim);
+    await Promise.all(cancelList.map((a) => a.finished.catch(() => undefined)));
   }
 
+  // Hide containers first, then release fill:'forwards' animations cleanly
   expandedCard.style.transform = '';
+  expandedCover.classList.remove('is-morph-hidden');
+  morphCoverGhost.classList.add('hidden');
   expandedBackdrop.classList.add('hidden');
   expandedBackdrop.setAttribute('aria-hidden', 'true');
+  ambientCopy.classList.remove('is-obscured');
   miniPlayer.classList.remove('is-hidden');
-  miniPlayer.setAttribute('aria-expanded', 'false');
+  miniExpandBtn.setAttribute('aria-expanded', 'false');
+  cancelList.forEach((a) => a.cancel());
+
   isExpanded = false;
-  telemetry.isExpanded = false;
   isAnimating = false;
+  miniExpandBtn.focus({ preventScroll: true });
 }
 
-// Magnetic Scrubber Interaction
+// Magnetic Scrubber Interaction (pointer + keyboard accessible)
 let isScrubbing = false;
 
 function seekFromClientX(clientX: number): void {
   const rect = scrubberTrack.getBoundingClientRect();
+  if (rect.width > 0) {
+    cachedTrackWidth = rect.width;
+  }
   const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-  currentTimeSec = ratio * SPEC.durationSec;
-  syncScrubberUI(isScrubbing);
+  seekTo(ratio * SPEC.durationSec);
 }
 
 scrubberTrack.addEventListener('pointerdown', (e: PointerEvent) => {
+  if (e.button !== 0) return;
   e.stopPropagation();
   isScrubbing = true;
   scrubberTrack.classList.add('is-scrubbing');
@@ -401,16 +498,39 @@ function endScrub(e: PointerEvent): void {
   isScrubbing = false;
   scrubberTrack.classList.remove('is-scrubbing');
   safeReleasePointerCapture(scrubberTrack, e.pointerId);
-  syncScrubberUI(false);
+  syncScrubberUI();
 }
 
 scrubberTrack.addEventListener('pointerup', endScrub);
 scrubberTrack.addEventListener('pointercancel', endScrub);
 
+scrubberTrack.addEventListener('keydown', (e: KeyboardEvent) => {
+  const stepMap: Record<string, number> = {
+    ArrowLeft: -5,
+    ArrowDown: -5,
+    ArrowRight: 5,
+    ArrowUp: 5,
+    PageDown: -15,
+    PageUp: 15,
+  };
+  if (e.key in stepMap) {
+    e.preventDefault();
+    seekTo(currentTimeSec + stepMap[e.key]);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    seekTo(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    seekTo(SPEC.durationSec);
+  }
+});
+
 // Pull-down Gesture Dismiss with Spring Snap-Back & pointercancel Safety
 let dragPointerId: number | null = null;
 let dragStartY = 0;
+let dragBaseOffsetY = 0;
 let dragOffsetY = 0;
+let didDragMove = false;
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
@@ -418,54 +538,95 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 }
 
 expandedCard.addEventListener('pointerdown', (e: PointerEvent) => {
-  if (!isExpanded || isAnimating || isInteractiveTarget(e.target)) return;
+  if (e.button !== 0 || !isExpanded || isAnimating || isInteractiveTarget(e.target)) return;
+  // Seamlessly resume from current mid-snap Y if user catches the card mid-bounce
+  let currentY = 0;
+  if (activeSnapAnim) {
+    const computedTransform = getComputedStyle(expandedCard).transform;
+    if (computedTransform && computedTransform !== 'none') {
+      currentY = new DOMMatrix(computedTransform).m42;
+    }
+    activeSnapAnim.cancel();
+    activeSnapAnim = null;
+  }
   dragPointerId = e.pointerId;
   dragStartY = e.clientY;
-  dragOffsetY = 0;
+  dragBaseOffsetY = currentY;
+  dragOffsetY = currentY;
+  didDragMove = Math.abs(currentY) > 1;
+  if (Math.abs(currentY) > 0.5) {
+    expandedCard.style.transform = `translate3d(0, ${currentY.toFixed(1)}px, 0)`;
+  }
   safeSetPointerCapture(expandedCard, e.pointerId);
 });
 
 expandedCard.addEventListener('pointermove', (e: PointerEvent) => {
   if (dragPointerId !== e.pointerId) return;
-  const rawDelta = Math.max(0, e.clientY - dragStartY);
-  // Rubber-band damping beyond threshold
-  dragOffsetY =
-    rawDelta <= SPEC.dismissThresholdPx
-      ? rawDelta
-      : SPEC.dismissThresholdPx + (rawDelta - SPEC.dismissThresholdPx) * 0.45;
+  const rawDelta = dragBaseOffsetY + (e.clientY - dragStartY);
+  if (Math.abs(e.clientY - dragStartY) > 2) {
+    didDragMove = true;
+  }
+  if (rawDelta < 0) {
+    dragOffsetY = Math.max(-18, rawDelta * 0.15);
+  } else if (rawDelta <= SPEC.dismissThresholdPx) {
+    dragOffsetY = rawDelta;
+  } else {
+    dragOffsetY = SPEC.dismissThresholdPx + (rawDelta - SPEC.dismissThresholdPx) * 0.45;
+  }
   expandedCard.style.transform = `translate3d(0, ${dragOffsetY.toFixed(1)}px, 0)`;
 });
+
+function armBackdropClickSuppression(): void {
+  suppressBackdropClick = true;
+  setTimeout(() => {
+    suppressBackdropClick = false;
+  }, 80);
+}
 
 async function snapBackCard(): Promise<void> {
   const startY = dragOffsetY;
   dragOffsetY = 0;
+  dragBaseOffsetY = 0;
+  didDragMove = false;
   expandedCard.style.transform = '';
-  telemetry.snapBackCount += 1;
-  if (isReducedMotion() || startY < 1) return;
-  const kf: Keyframe[] = [
-    { transform: `translate3d(0, ${startY}px, 0)` },
-    { transform: 'translate3d(0, 0, 0)' },
-  ];
-  recordAnimatedProps(kf);
-  await expandedCard
-    .animate(kf, {
+  if (isReducedMotion() || Math.abs(startY) < 1) return;
+  const anim = expandedCard.animate(
+    [
+      { transform: `translate3d(0, ${startY}px, 0)` },
+      { transform: 'translate3d(0, 0, 0)' },
+    ],
+    {
       duration: Math.round(SPEC.snapBackDurationMs / playbackRate),
       easing: SPEC.snapBackEasing,
-    })
-    .finished.catch(() => undefined);
+    }
+  );
+  activeSnapAnim = anim;
+  await anim.finished.catch(() => undefined);
+  if (activeSnapAnim === anim) {
+    activeSnapAnim = null;
+  }
 }
 
 expandedCard.addEventListener('pointerup', (e: PointerEvent) => {
   if (dragPointerId !== e.pointerId) return;
   safeReleasePointerCapture(expandedCard, e.pointerId);
   dragPointerId = null;
+  if (didDragMove) {
+    armBackdropClickSuppression();
+  }
   if (dragOffsetY >= SPEC.dismissThresholdPx) {
-    telemetry.dismissCount += 1;
     const offset = dragOffsetY;
     dragOffsetY = 0;
+    dragBaseOffsetY = 0;
+    didDragMove = false;
     void collapsePlayer(offset);
-  } else {
+  } else if (didDragMove && Math.abs(dragOffsetY) >= 2) {
     void snapBackCard();
+  } else {
+    dragOffsetY = 0;
+    dragBaseOffsetY = 0;
+    didDragMove = false;
+    expandedCard.style.transform = '';
   }
 });
 
@@ -473,110 +634,139 @@ expandedCard.addEventListener('pointercancel', (e: PointerEvent) => {
   if (dragPointerId !== e.pointerId) return;
   safeReleasePointerCapture(expandedCard, e.pointerId);
   dragPointerId = null;
-  telemetry.pointerCancelCount += 1;
+  armBackdropClickSuppression();
   void snapBackCard();
 });
 
 // Event Bindings
-miniPlayer.addEventListener('click', (e: MouseEvent) => {
-  if ((e.target as HTMLElement).closest('#mini-play-btn')) return;
-  void expandPlayer();
-});
-
-miniPlayer.addEventListener('keydown', (e: KeyboardEvent) => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault();
-    void expandPlayer();
-  }
-});
-
-miniPlayBtn.addEventListener('click', (e: MouseEvent) => {
-  e.stopPropagation();
-  togglePlay();
-});
-
+miniExpandBtn.addEventListener('click', () => void expandPlayer());
+miniPlayBtn.addEventListener('click', togglePlay);
 expandedPlayBtn.addEventListener('click', togglePlay);
 collapseBtn.addEventListener('click', () => void collapsePlayer(0));
 
-prevBtn.addEventListener('click', () => {
-  currentTimeSec = Math.max(0, currentTimeSec - 15);
-  syncScrubberUI(false);
+expandedBackdrop.addEventListener('click', (e: MouseEvent) => {
+  if (suppressBackdropClick) return;
+  if (e.target === expandedBackdrop) {
+    void collapsePlayer(0);
+  }
 });
 
-nextBtn.addEventListener('click', () => {
-  currentTimeSec = Math.min(SPEC.durationSec, currentTimeSec + 15);
-  syncScrubberUI(false);
+// Dialog keyboard accessibility: Escape to close + Tab focus trap
+window.addEventListener('keydown', (e: KeyboardEvent) => {
+  if (!isExpanded || isAnimating) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    void collapsePlayer(0);
+    return;
+  }
+  if (e.key === 'Tab') {
+    const focusables = Array.from(
+      expandedCard.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]')
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 });
 
-btnRate1x.addEventListener('click', () => {
-  playbackRate = 1.0;
-  telemetry.playbackRate = 1.0;
-  btnRate1x.classList.add('active');
-  btnRate05x.classList.remove('active');
-});
+prevBtn.addEventListener('click', () => seekTo(currentTimeSec - 15));
+nextBtn.addEventListener('click', () => seekTo(currentTimeSec + 15));
 
-btnRate05x.addEventListener('click', () => {
-  playbackRate = 0.5;
-  telemetry.playbackRate = 0.5;
-  btnRate05x.classList.add('active');
-  btnRate1x.classList.remove('active');
-});
+function setPlaybackRate(rate: number): void {
+  playbackRate = rate;
+  const is1x = rate === 1.0;
+  btnRate1x.classList.toggle('active', is1x);
+  btnRate05x.classList.toggle('active', !is1x);
+  btnRate1x.setAttribute('aria-pressed', String(is1x));
+  btnRate05x.setAttribute('aria-pressed', String(!is1x));
+}
+
+btnRate1x.addEventListener('click', () => setPlaybackRate(1.0));
+btnRate05x.addEventListener('click', () => setPlaybackRate(0.5));
 
 btnReducedMotion.addEventListener('click', () => {
-  manualReducedMotion = !manualReducedMotion;
-  const active = isReducedMotion();
-  telemetry.reducedMotionActive = active;
-  btnReducedMotion.classList.toggle('active', active);
-  btnReducedMotion.setAttribute('aria-pressed', String(active));
-  btnReducedMotion.textContent = `减弱动效: ${active ? '开' : '关'}`;
+  reducedMotionOverride = !isReducedMotion();
+  syncReducedMotionUI();
+  if (isPlaying) ensureTickRunning();
 });
 
-// Main rAF Physics Loop: Vinyl Inertia + Waveform + Clock
-let lastFrameTs = performance.now();
+// On-Demand rAF Physics Loop: runs only while playing, coasting, or settling waveform (zero idle DOM writes)
+function ensureTickRunning(): void {
+  if (rafId !== null) return;
+  lastFrameTs = performance.now();
+  rafId = requestAnimationFrame(tick);
+}
 
 function tick(now: number): void {
-  const dt = Math.min(0.05, Math.max(0, (now - lastFrameTs) / 1000));
+  rafId = null;
+  const rawDt = Math.min(0.05, Math.max(0, (now - lastFrameTs) / 1000));
   lastFrameTs = now;
+  const simDt = rawDt * playbackRate;
+  const reduced = isReducedMotion();
 
   if (isPlaying && !isScrubbing) {
-    currentTimeSec += dt;
+    currentTimeSec += simDt;
     if (currentTimeSec >= SPEC.durationSec) {
       currentTimeSec = 0;
     }
-    syncScrubberUI(false);
+    syncScrubberUI();
   }
 
   // Vinyl inertia physics (exponential ramp-up / deceleration, never snaps to 0deg)
-  if (isReducedMotion()) {
+  if (reduced) {
     vinylAngularVel = 0;
   } else if (isPlaying) {
-    vinylAngularVel += (SPEC.vinylTargetVel - vinylAngularVel) * (1 - Math.exp(-SPEC.vinylAccelLambda * dt));
-  } else {
-    vinylAngularVel *= Math.exp(-SPEC.vinylDecelLambda * dt);
+    vinylAngularVel += (SPEC.vinylTargetVel - vinylAngularVel) * (1 - Math.exp(-SPEC.vinylAccelLambda * simDt));
+  } else if (vinylAngularVel > 0) {
+    vinylAngularVel *= Math.exp(-SPEC.vinylDecelLambda * simDt);
     if (vinylAngularVel < 0.05) vinylAngularVel = 0;
   }
 
   if (vinylAngularVel > 0) {
-    vinylAngleDeg = (vinylAngleDeg + vinylAngularVel * dt * playbackRate) % 360;
+    vinylAngleDeg = (vinylAngleDeg + vinylAngularVel * simDt) % 360;
     vinylDisc.style.transform = `rotate(${vinylAngleDeg.toFixed(2)}deg)`;
   }
 
-  telemetry.vinylAngleDeg = Number(vinylAngleDeg.toFixed(2));
-  telemetry.vinylAngularVel = Number(vinylAngularVel.toFixed(2));
+  // Waveform bars (transform: scaleY only, smooth exponential decay back to rest baseline on pause)
+  let wavesActive = false;
+  if (isPlaying && !reduced) {
+    wavePhaseSec += simDt;
+    wavesActive = true;
+    const attackAlpha = Math.min(1, 1 - Math.exp(-18 * rawDt));
+    waveBars.forEach((bar, i) => {
+      const target = 0.28 + 0.72 * Math.abs(Math.sin(wavePhaseSec * (3.2 + i * 0.65) + i * 1.1));
+      waveScales[i] += (target - waveScales[i]) * attackAlpha;
+      bar.style.transform = `scaleY(${waveScales[i].toFixed(3)})`;
+    });
+  } else if (!reduced) {
+    const decayAlpha = 1 - Math.exp(-10 * rawDt);
+    waveBars.forEach((bar, i) => {
+      if (Math.abs(waveScales[i] - SPEC.waveRestScale) > 0.002) {
+        waveScales[i] += (SPEC.waveRestScale - waveScales[i]) * decayAlpha;
+        if (Math.abs(waveScales[i] - SPEC.waveRestScale) <= 0.002) {
+          waveScales[i] = SPEC.waveRestScale;
+        } else {
+          wavesActive = true;
+        }
+        bar.style.transform = `scaleY(${waveScales[i].toFixed(3)})`;
+      }
+    });
+  }
 
-  // Waveform bars (transform: scaleY only)
-  const tSec = now / 1000;
-  waveBars.forEach((bar, i) => {
-    const scaleY =
-      isPlaying && !isReducedMotion()
-        ? 0.28 + 0.72 * Math.abs(Math.sin(tSec * (3.2 + i * 0.65) + i * 1.1))
-        : 0.22;
-    bar.style.transform = `scaleY(${scaleY.toFixed(3)})`;
-  });
-
-  requestAnimationFrame(tick);
+  // Keep looping only while audio clock, vinyl inertia, or waveform decay needs updates
+  if (isPlaying || vinylAngularVel > 0 || wavesActive) {
+    rafId = requestAnimationFrame(tick);
+  }
 }
 
-syncScrubberUI(false);
+syncReducedMotionUI();
+syncScrubberUI();
 syncPlayUI();
-requestAnimationFrame(tick);
+syncWaveBarsToRest();

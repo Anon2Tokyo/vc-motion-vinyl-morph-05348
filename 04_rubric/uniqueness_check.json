@@ -4,12 +4,12 @@
   "category": "Visual Coding 参考设计复刻 · 动效复刻 · 中等",
   "unique_scope_statement": "100% original shared-element vinyl morph motion study created exclusively for ClawHunt Task #14360 (#05348); zero overlap with any other submission.",
   "sha256_fingerprints": {
-    "01_prompt/brief.md": "37a44de643947ab91845c22907dae567fd735997bff045c4566d578f1e525de6",
-    "02_inputs/timing_spec.json": "dd924c3fbecee88ce469bb074c563db7c47e7f44a4fa6b11870d3939389d1eb0",
+    "01_prompt/brief.md": "3b4d3aee369252895ce8fe73784d848868412fa40e6b08e4ec56b382f1b66adc",
+    "02_inputs/timing_spec.json": "a84df5eee38c0f5a4905168909b83c46223f2413d985a9be427635e6405319e2",
     "02_inputs/album_cover.svg": "1162cd76aa3213800a0afc12c51b480f54f6ec2f68638b0a39b0aef2ae9bc0fa",
-    "03_reference_solution/index.html": "b764b7a483de6b6cc6d2167e6e6396caec0557015cf738629e6544ee3265dd3e",
-    "03_reference_solution/src/main.ts": "b508cc23d0f5ef6728c3c1cd72b4b5b988b103c7a52db97681c923d2851dd005",
-    "03_reference_solution/src/styles.css": "7f616c7e20c5249e122c957cb8f936e1cd6075d2ac065b9410f995890abedac9",
-    "04_rubric/rubric.json": "95077556dff725194330a2821fb335dffeb89a1ef87a5dd62d6d0584b86f150e"
+    "03_reference_solution/index.html": "6a629296f16fb86c9eebead6250307cb19d6e383c1309d22f9b141c4f564828d",
+    "03_reference_solution/src/main.ts": "5a9936787c7f88c35b882c97bc4a5c5318e11d0f0db2616556736b06253bc980",
+    "03_reference_solution/src/styles.css": "11c0bd4809acd8bc295897a8ab4f1e12d9a6fef442d474e7fef248ea8290380b",
+    "04_rubric/rubric.json": "97a3da8ae3ed64aeaf63242749ca6159dc44911d48f2ca10eb68b43f48b7b55a"
   }
 }

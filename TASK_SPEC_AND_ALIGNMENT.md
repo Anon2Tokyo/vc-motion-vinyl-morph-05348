@@ -84,19 +84,19 @@
 | 验收标准 | 本仓库对应产物 | 核验方式与状态 | 
 | ----- | ----- | ----- | 
 | **1. 四部分齐全，放一个目录/仓库** | `01_prompt/`、`02_inputs/`、`03_reference_solution/`、`04_rubric/` | 同仓库根目录清晰分区 | 
-| **2. 参考成品能在干净环境启动运行，与原始需求逐条对应** | `03_reference_solution/`（含锁定 `package-lock.json` 与 `README.md`） | 实测 Node `v18.20.4` / npm `9.2.0` 下 `npm ci`（694ms）+ `tsc --noEmit && vite build`（180ms）退出码 0；零外部 CDN/字体/音频 | 
-| **3. Rubric 对视觉、功能、定量各有可判定（是/否）条件** | `04_rubric/rubric.md`、`04_rubric/rubric.json`、`04_rubric/verify_rubric.mjs` / `.py`、`04_rubric/verification_report.json` | 视觉 5 项 + 功能 6 项 + 定量 5 项共 **16 项二元是非题**，Playwright 无头 Chromium 实测 **16/16 通过** | 
+| **2. 参考成品能在干净环境启动运行，与原始需求逐条对应** | `03_reference_solution/`（含锁定 `package-lock.json` 与 `README.md`） | 实测 `npm ci` + `tsc --noEmit && vite build`（退出码 `0`）；独立顶层 Ghost 共享封面 + 卡片壳层与内容层解耦（零压扁/零末尾瞬移）+ 内外解耦黑胶连续旋转 + 按需 rAF 零静止空写 + 零外部 CDN/字体/音频 | 
+| **3. Rubric 对视觉、功能、定量各有可判定（是/否）条件** | `04_rubric/rubric.md`、`04_rubric/rubric.json`、`04_rubric/verify_rubric.mjs` / `.py`、`04_rubric/verification_report.json` | 视觉 5 项 + 功能 6 项 + 定量 5 项共 **16 项二元是非题**，Playwright 无头 Chromium 在 `http_localhost` 模式下 100% 黑盒实测（原生 WAAPI / `DOMMatrix` / RGBA 对比度 / rAF Reflow 监测，支持 `--dist`/`--url` 评测外部模型）**16/16 通过** | 
 | **4. 附素材来源与授权说明（覆盖训练并允许改写）** | `LICENSE`（MIT）、`PROVENANCE.md` | 逐文件标注 100% 原创来源与第三方开源依赖许可证（MIT/Apache-2.0），明确授予 AI 训练、评测及改写加工权限 | 
-| **5. 属指定场景与题型，不与其他单重复** | `04_rubric/uniqueness_check.json` | 明确归属「动效复刻 · Visual Coding 参考设计复刻 · 中等」，附唯一选题 ID `vc_ref_motion_vinyl_morph_v1` 与 7 个核心文件 SHA-256 指纹 | 
+| **5. 属指定场景与题型，不与其他单重复** | `04_rubric/uniqueness_check.json` | 明确归属「动效复刻 · Visual Coding 参考设计复刻 · 中等」，附唯一选题 ID `vc_ref_motion_vinyl_morph_v1` 与 7 个核心文件 SHA-256 指纹（验收脚本默认校验不篡改） | 
 
 ## 四、给 Review Agent 的重点抽查建议
 
-1. **需求-实现一致性**：对照 `01_prompt/brief.md` 的 V1/V2/V3 逐条检查 `03_reference_solution/src/main.ts` 与 `styles.css`。
+1. **需求-实现一致性**：对照 `01_prompt/brief.md` 的 V1/V2/V3 逐条检查 `03_reference_solution/src/main.ts` 与 `styles.css`（含独立 Ghost 共享封面零末尾瞬移、卡片壳层与内容层解耦防压扁、黑胶内外层解耦、声波柱平滑回落、剩余时间同步、`Escape`/Tab 焦点循环与无障碍降级）。
 
-2. **参考分镜 vs 实际截图**：对比 `02_inputs/keyframe_collapsed.png` / `keyframe_expanded.png` 与 `04_rubric/screenshots/actual_collapsed.png` / `actual_expanded.png`。
+2. **参考分镜 vs 实际截图**：对比 `02_inputs/keyframe_collapsed.png` / `keyframe_mid_transition.png` / `keyframe_expanded.png` 与 `04_rubric/screenshots/actual_*.png`。
 
-3. **Rubric 严格度**：检查 `04_rubric/verify_rubric.py` 是否存在放水断言（沙箱内 Chromium 策略拦截 `127.0.0.1` 时会自动回退到将编译后的 `dist/` HTML+CSS+JS 内联加载，普通环境默认走本地 HTTP 服务器）。
+3. **Rubric 严格度与外部评测通用性**：检查 `04_rubric/verify_rubric.py` 零私有钩子依赖、公开 `data-testid` 定位契约并支持 `--dist`/`--url`；事件监听在导航前挂载，对比度支持 `rgba` alpha 混合实测，Q-01 校验时长与缓动曲线，Q-03 覆盖全生命周期 WAAPI 属性并实测播放期 rAF 强制重排读取次数为 0，F-06 同时实测手动开关与系统 `prefers-reduced-motion: reduce`。
 
-4. **干净环境复现**：克隆本仓库后执行 `cd 03_reference_solution && npm ci && npm run build`。
+4. **干净环境复现**：克隆本仓库后执行 `cd 03_reference_solution && npm ci && npm run build && cd .. && node 04_rubric/verify_rubric.mjs`。
 
 5. **版权与合规**：检查全仓库是否存在外部 URL/CDN、版权素材、隐私数据或敏感信息泄露。

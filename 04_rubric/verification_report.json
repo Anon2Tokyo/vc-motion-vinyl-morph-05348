@@ -1,7 +1,16 @@
 {
   "topic_id": "vc_ref_motion_vinyl_morph_v1",
   "task_id": 14360,
-  "load_mode": "inlined_dist_bundle",
+  "load_mode": "http_localhost",
+  "target": "03_reference_solution/dist",
+  "environment": {
+    "command": "node 04_rubric/verify_rubric.mjs",
+    "os": "Windows-11-10.0.22631-SP0",
+    "node_version": "v24.11.0",
+    "python_version": "3.12.6",
+    "chromium_version": "145.0.7632.6",
+    "verified_at_utc": "2026-12-28T15:12:50Z"
+  },
   "summary": {
     "passed": 16,
     "total": 16,
@@ -22,6 +31,10 @@
           "y": 708,
           "width": 52,
           "height": 52
+        },
+        "radii": {
+          "card": "18px",
+          "cover": "10px"
         }
       }
     },
@@ -36,9 +49,19 @@
         },
         "expanded_cover_box": {
           "x": 162,
-          "y": 228.40625,
+          "y": 230.59375,
           "width": 220,
           "height": 220
+        },
+        "radii": {
+          "card": "28px",
+          "cover": "20px"
+        },
+        "mid_flight_cover_box": {
+          "x": 150.8805389404297,
+          "y": 323.72528076171875,
+          "width": 187.2268829345703,
+          "height": 187.22686767578125
         }
       }
     },
@@ -46,7 +69,7 @@
       "passed": true,
       "measured": {
         "x": 272,
-        "y": 236.40625,
+        "y": 238.59375,
         "width": 204,
         "height": 204
       }
@@ -54,6 +77,11 @@
     "V-04": {
       "passed": true,
       "measured": {
+        "computed_colors": {
+          "cardBg": "rgb(20, 25, 35)",
+          "titleFg": "rgb(243, 246, 252)",
+          "artistFg": "rgb(167, 180, 201)"
+        },
         "primary_contrast": 16.26,
         "secondary_contrast": 8.39
       }
@@ -61,18 +89,119 @@
     "V-05": {
       "passed": true,
       "measured": {
-        "svg_slots": 2,
+        "svgCount": 3,
+        "totalDefIds": 9,
+        "duplicateDefIds": 0,
         "external_requests": []
+      }
+    },
+    "F-01": {
+      "passed": true,
+      "measured": {
+        "is_expanded_after_open": true,
+        "is_expanded_after_button_collapse": false,
+        "is_expanded_after_escape_collapse": false,
+        "mini_play_keyboard_toggled_without_expand": true
+      }
+    },
+    "F-02": {
+      "passed": true,
+      "measured": {
+        "play_vel_deg_s": 100.63,
+        "decel_window1_vel_deg_s": 75.24,
+        "decel_window2_vel_deg_s": 40.99,
+        "angle_before_resume": 81.1,
+        "angle_35ms_after_resume": 83.07,
+        "immediate_resume_jump_deg": 1.97,
+        "resume_vel_deg_s": 98.55,
+        "waves_playing_scales": [
+          0.937,
+          0.522,
+          0.958,
+          0.476,
+          0.963
+        ],
+        "waves_paused_scales": [
+          0.224,
+          0.223,
+          0.225,
+          0.223,
+          0.225
+        ]
+      }
+    },
+    "F-03": {
+      "passed": true,
+      "measured": {
+        "before": {
+          "elapsed": "01:13",
+          "remaining": "-02:35"
+        },
+        "after_drag": {
+          "elapsed": "02:44",
+          "remaining": "-01:04"
+        },
+        "after_arrow_right_sec": 169,
+        "after_minus_15s_sec": 154,
+        "hover_magnetic_scales": {
+          "railScaleY": 1.5,
+          "thumbScale": 1.3
+        }
+      }
+    },
+    "F-04": {
+      "passed": true,
+      "measured": {
+        "tap_triggered_card_anims": 0,
+        "short_drag_delta_y": 60,
+        "snap_waapi_anim_count": 1,
+        "snap_y_restored": true,
+        "is_expanded_after_short_drag": true,
+        "is_expanded_after_long_drag": false
+      }
+    },
+    "F-05": {
+      "passed": true,
+      "measured": {
+        "drag_before_cancel_delta_y": 85,
+        "cancel_y_restored": true,
+        "inline_transform_after_cancel": "",
+        "is_expanded_after_cancel": true
+      }
+    },
+    "F-06": {
+      "passed": true,
+      "measured": {
+        "slow_mo_waapi_duration_ms": 840,
+        "manual_reduced_motion_pressed": true,
+        "reduced_motion_vinyl_angle_delta_deg": 0.0,
+        "manual_reduced_waapi_props": [
+          "opacity"
+        ],
+        "os_prefers_reduced_motion_pressed": true,
+        "os_reduced_waapi_props": [
+          "opacity"
+        ]
       }
     },
     "Q-01": {
       "passed": true,
-      "measured": 420
+      "measured": {
+        "matched_primary_anim_count": 3,
+        "durations_ms": [
+          420,
+          420,
+          441
+        ],
+        "easings": [
+          "cubic-bezier(0.22, 1, 0.36, 1)"
+        ]
+      }
     },
     "Q-02": {
       "passed": true,
       "measured": {
-        "delays_ms": [
+        "waapi_delays_ms": [
           0,
           40,
           80,
@@ -85,59 +214,15 @@
         ]
       }
     },
-    "F-02": {
-      "passed": true,
-      "measured": {
-        "playing_vel": 100.74,
-        "playing_angle": 32.62,
-        "paused_140ms_vel": 54.68,
-        "paused_140ms_angle": 48.76
-      }
-    },
-    "F-03": {
-      "passed": true,
-      "measured": {
-        "before": "01:12",
-        "after": "02:44"
-      }
-    },
-    "F-04": {
-      "passed": true,
-      "measured": {
-        "snapBackCount": 1,
-        "dismissCount": 1,
-        "expanded_after_dismiss": false
-      }
-    },
-    "F-05": {
-      "passed": true,
-      "measured": {
-        "pointerCancelCount": 1
-      }
-    },
-    "F-01": {
-      "passed": true,
-      "measured": {
-        "expanded": true,
-        "collapsed": false
-      }
-    },
-    "F-06": {
-      "passed": true,
-      "measured": {
-        "slow_mo_duration_ms": 840,
-        "reduced_motion_active": true,
-        "reduced_motion_vinyl_vel": 0
-      }
-    },
     "Q-03": {
       "passed": true,
       "measured": {
-        "animatedProperties": [
+        "observed_full_lifecycle_waapi_properties": [
           "opacity",
           "transform"
         ],
-        "layoutThrashCount": 0
+        "playback_500ms_forced_layout_reads": 0,
+        "cumulative_layout_shift": 0
       }
     },
     "Q-04": {
@@ -150,7 +235,9 @@
     "Q-05": {
       "passed": true,
       "measured": {
-        "files_verified": true
+        "required_files_exist": true,
+        "verified_count": 7,
+        "mismatches": []
       }
     }
   }
